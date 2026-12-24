@@ -11,7 +11,7 @@ import {
 import ButtonWithIcon from "../ui/Buttons/ButtonWithIcon";
 import MenuRow from "../ui/MenuRow";
 import Popover from "../ui/Popover";
-import { focusedChain } from "./focusedChain";
+import { editorElement, focusedChain } from "./editorFocus";
 
 type ColorMenuProps = {
   editor: Editor;
@@ -36,7 +36,7 @@ function ColorMenu({
   return (
     <Popover
       label={label}
-      returnFocusTo={editor.view.dom}
+      returnFocusTo={() => editorElement(editor)}
       trigger={<ButtonWithIcon btnSize="sm" label={label} icon={icon} />}
     >
       {(close) => (

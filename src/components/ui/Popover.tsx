@@ -25,8 +25,11 @@ type PopoverProps = {
   placement?: Placement;
   label: string;
   className?: string;
-  /** Gets the focus when the panel closes. Defaults to the trigger. */
-  returnFocusTo?: HTMLElement | null;
+  /**
+   * Finds what gets the focus when the panel closes. Called at that moment, not
+   * while rendering. Defaults to the trigger.
+   */
+  returnFocusTo?: () => HTMLElement | null;
 };
 
 /** Small panel that opens next to a button: menus, colour pickers, settings. */
@@ -79,7 +82,15 @@ export default function Popover({
           <FloatingFocusManager
             context={context}
             modal={false}
-            returnFocus={returnFocusTo ? { current: returnFocusTo } : true}
+            returnFocus={
+              returnFocusTo
+                ? {
+                    get current() {
+                      return returnFocusTo();
+                    },
+                  }
+                : true
+            }
           >
             <div
               ref={refs.setFloating}

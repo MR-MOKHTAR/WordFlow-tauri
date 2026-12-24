@@ -1,5 +1,13 @@
 import { useTranslation } from "react-i18next";
-import { LuMinus, LuMonitor, LuMoon, LuPlus, LuSettings, LuSun } from "react-icons/lu";
+import {
+  LuChevronDown,
+  LuMinus,
+  LuMonitor,
+  LuMoon,
+  LuPlus,
+  LuSettings,
+  LuSun,
+} from "react-icons/lu";
 import clsx from "clsx";
 import { COLOR_MODES, THEMES, type ColorMode } from "../../design/themes";
 import { useAppearance, type PageWidth } from "../../stores/appearance";
@@ -83,18 +91,24 @@ export default function SettingsPanel() {
 
         <SettingsSection title={t("settings.font")}>
           <div className="flex gap-2">
-            <select
-              value={fontFamily}
-              aria-label={t("settings.font")}
-              onChange={(e) => setFontFamily(e.target.value)}
-              className="h-8 min-w-0 flex-1 rounded-control border border-line-strong bg-surface px-2 text-sm text-ink"
-            >
-              {FONTS.map((font) => (
-                <option key={font.value} value={font.value}>
-                  {font.label}
-                </option>
-              ))}
-            </select>
+            <div className="relative min-w-0 flex-1">
+              <select
+                value={fontFamily}
+                aria-label={t("settings.font")}
+                onChange={(e) => setFontFamily(e.target.value)}
+                className="h-8 w-full appearance-none rounded-control border border-line-strong bg-surface ps-2 pe-7 text-sm text-ink"
+              >
+                {FONTS.map((font) => (
+                  <option key={font.value} value={font.value}>
+                    {font.label}
+                  </option>
+                ))}
+              </select>
+              <LuChevronDown
+                size={14}
+                className="pointer-events-none absolute inset-y-0 end-2 my-auto text-ink-muted"
+              />
+            </div>
             <div className="flex h-8 items-center rounded-control border border-line-strong">
               <ButtonWithIcon
                 btnSize="sm"

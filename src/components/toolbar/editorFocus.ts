@@ -9,3 +9,8 @@ export function focusedChain(editor: Editor) {
   editor.view.focus();
   return editor.chain().focus();
 }
+
+/** The text area of the editor, or null while it isn't on the page. */
+export function editorElement(editor: Editor | null): HTMLElement | null {
+  return editor && !editor.isDestroyed ? editor.view.dom : null;
+}

@@ -5,6 +5,13 @@
   caret-color: var(--accent-text);
 }
 
+/* The editor turns ligatures off by default. In WebKit on Linux that lifts
+   Persian words with a hamza mark (دورهٔ، کشیدهٔ) off their line. */
+.ProseMirror.tiptap-editor {
+  font-variant-ligatures: normal;
+  font-feature-settings: normal;
+}
+
 .tiptap-editor p,
 .tiptap-editor li {
   line-height: var(--doc-line-height);

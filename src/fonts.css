@@ -231,3 +231,32 @@
   font-display: swap;
   src: url("/fonts/amiri-farsi/amiri-slanted.ttf") format("truetype");
 }
+
+/**
+ * Only the Persian and Arabic letters of Shabnam, for note names while the app
+ * is in English. Latin letters keep coming from the next font in the stack.
+ */
+@font-face {
+  font-family: "Shabnam Arabic";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/shabnam/Shabnam-FD.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200D, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "Shabnam Arabic";
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/shabnam/Shabnam-Medium-FD.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200D, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "Shabnam Arabic";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/shabnam/Shabnam-Bold-FD.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+200C-200D, U+FB50-FDFF, U+FE70-FEFF;
+}
