@@ -11,7 +11,7 @@ import FileItem from "./FileItem";
 
 export default function ListFiles() {
   const { t } = useTranslation();
-  const saveFile = useSaveFile({ mode: "debounce", debounceDelay: 500 });
+  const saveFile = useSaveFile({ mode: "instant" });
   const { fileName, setFileName } = useFileName();
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
@@ -35,16 +35,26 @@ export default function ListFiles() {
   const handleFileClick = useCallback(
     async (file: string) => {
       const prevFile = activeFile;
-      setFileName(file);
 
-      // فایل قبلی را (در صورت تغییر) ببند تا ذخیره و حافظه‌اش آزاد شود
+      // فایل قبلی را (در صورت تغییر) ببند تا ذخیره و حافظه‌اش آزاد شود.
+      // ذخیره باید پیش از عوض شدن صفحه شروع شود تا متن زندهٔ ادیتورها را بخواند.
       if (prevFile && prevFile !== file && files[prevFile]?.isDirty) {
-        closeFile(prevFile, saveFile);
+        void closeFile(prevFile, saveFile);
       }
 
-      await openFileWithFetch(file);
+      if (await openFileWithFetch(file)) setFileName(file);
+      else showToast(t("toast.loadFailed", { name: file }), "error");
     },
-    [activeFile, files, openFileWithFetch, setFileName, closeFile, saveFile],
+    [
+      activeFile,
+      files,
+      openFileWithFetch,
+      setFileName,
+      closeFile,
+      saveFile,
+      showToast,
+      t,
+    ],
   );
 
   // کلیک روی سه‌نقطه‌ی گوشه

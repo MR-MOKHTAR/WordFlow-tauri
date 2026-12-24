@@ -114,8 +114,8 @@ export async function renameNote(
 export async function loadCells(
   name: string,
 ): Promise<{ success: boolean; data: CellType[]; error?: string }> {
-  const db = await getDb();
   try {
+    const db = await getDb();
     const id = await getNoteId(db, name);
     if (id == null) return { success: true, data: [] };
 
@@ -139,41 +139,64 @@ export async function loadCells(
   }
 }
 
+// Saves run one at a time, so an older one can't finish after a newer one.
+let lastSave: Promise<unknown> = Promise.resolve();
+
 /**
- * Replace a note's cells with the given array (delete + bulk insert).
- * Used for the conservative event-driven saves (blur / Ctrl+S / app close).
+ * Make a note's cells match the given array.
+ *
+ * The SQL plugin can't hold a transaction across calls, so the order matters:
+ * one statement writes every cell, and only then are the removed cells deleted.
+ * A failure at any point leaves the previously saved text in place.
  */
-export async function saveCells(
+export function saveCells(
   name: string,
   cells: CellType[],
 ): Promise<{ success: boolean; error?: string }> {
-  const db = await getDb();
+  const save = lastSave.then(() => writeCells(name, cells));
+  lastSave = save;
+  return save;
+}
+
+async function writeCells(
+  name: string,
+  cells: CellType[],
+): Promise<{ success: boolean; error?: string }> {
   try {
+    const db = await getDb();
     const id = await ensureNoteId(db, name);
+
+    if (cells.length) {
+      const rows = cells.map(() => "(?, ?, ?, ?, ?, ?)").join(", ");
+      const params = cells.flatMap((c, index) => [
+        c.id,
+        id,
+        index,
+        c.title ?? "",
+        c.content ?? "",
+        c.isOpen ? 1 : 0,
+      ]);
+      await db.execute(
+        `INSERT INTO cells (id, note_id, position, title, content, is_open) VALUES ${rows}
+         ON CONFLICT(id) DO UPDATE SET
+           note_id = excluded.note_id,
+           position = excluded.position,
+           title = excluded.title,
+           content = excluded.content,
+           is_open = excluded.is_open`,
+        params,
+      );
+    }
+
+    const kept = cells.map(() => "?").join(", ");
+    await db.execute(
+      `DELETE FROM cells WHERE note_id = ? AND id NOT IN (${kept})`,
+      [id, ...cells.map((c) => c.id)],
+    );
     await db.execute("UPDATE notes SET updated_at = ? WHERE id = ?", [
       Date.now(),
       id,
     ]);
-    await db.execute("DELETE FROM cells WHERE note_id = ?", [id]);
-
-    if (cells.length) {
-      const placeholders = cells.map(() => "(?, ?, ?, ?, ?, ?)").join(", ");
-      const params: (string | number)[] = [];
-      cells.forEach((c, index) => {
-        params.push(
-          c.id,
-          id,
-          index,
-          c.title ?? "",
-          c.content ?? "",
-          c.isOpen ? 1 : 0,
-        );
-      });
-      await db.execute(
-        `INSERT INTO cells (id, note_id, position, title, content, is_open) VALUES ${placeholders}`,
-        params,
-      );
-    }
     return { success: true };
   } catch (err) {
     return { success: false, error: err instanceof Error ? err.message : String(err) };

@@ -1,6 +1,8 @@
 import { useCallback, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { CellType } from "../Types";
 import useFilesContext from "../contexts/FilesContext/useFilesContext";
+import useToast from "../contexts/toast/useToast";
 import { saveCells } from "../../services/db/notesRepo";
 import { flushCells } from "../cells/editorRegistry";
 
@@ -17,6 +19,8 @@ export default function useSaveFile({
   debounceDelay = 1000,
   throttleDelay = 5000,
 }: SaveFileOptions = {}) {
+  const { t } = useTranslation();
+  const { setToast, setIsShowToast } = useToast();
   const { files, updateFileMeta, updateCells } = useFilesContext();
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastRunRef = useRef<number>(0);
@@ -29,46 +33,60 @@ export default function useSaveFile({
   updateFileMetaRef.current = updateFileMeta;
   updateCellsRef.current = updateCells;
 
-  const saveAction = useCallback(async (fileName: string) => {
-    const file = filesRef.current[fileName];
-    if (!file) return;
+  const reportFailureRef = useRef(() => {});
+  reportFailureRef.current = () => {
+    setToast({ type: "error", message: t("toast.saveFailed"), duration: 6000 });
+    setIsShowToast(true);
+  };
 
-    // محتوای زنده‌ی هر سلولِ روی صفحه را قبل از ذخیره flush می‌کنیم
-    // (رفع باگ «بار اول ذخیره نمی‌کند» چون state با debounce به‌روز می‌شد).
-    const cells: CellType[] = flushCells(file.cells || []);
+  // Resolves to true once the text is in the database (or there was nothing to save).
+  const saveAction = useCallback(
+    async (fileName: string, cellsToSave?: CellType[]): Promise<boolean> => {
+      const file = filesRef.current[fileName];
+      if (!file?.isLoaded) return true;
 
-    try {
-      const res = await saveCells(fileName, cells);
-      if (!res?.success) throw new Error(res?.error || "ذخیره ناموفق بود");
+      // محتوای زنده‌ی هر سلولِ روی صفحه را قبل از ذخیره flush می‌کنیم
+      // (رفع باگ «بار اول ذخیره نمی‌کند» چون state با debounce به‌روز می‌شد).
+      const cells = flushCells(cellsToSave ?? file.cells);
+      const flushed = new Map(cells.map((cell) => [cell.id, cell]));
 
-      // state را با مقدار قطعیِ ذخیره‌شده هماهنگ و فایل را تمیز می‌کنیم
-      updateCellsRef.current(fileName, cells);
+      // Before the write, so that edits made while it runs mark the file dirty again.
+      updateCellsRef.current(fileName, (prev) =>
+        prev.map((cell) => flushed.get(cell.id) ?? cell),
+      );
       updateFileMetaRef.current(fileName, { isDirty: false });
-    } catch (err) {
-      console.error("خطا در ذخیره فایل:", err);
-    }
-  }, []);
+
+      const res = await saveCells(fileName, cells);
+      if (res.success) return true;
+
+      console.error("خطا در ذخیره فایل:", res.error);
+      updateFileMetaRef.current(fileName, { isDirty: true });
+      reportFailureRef.current();
+      return false;
+    },
+    [],
+  );
 
   // تابعی برمی‌گردانیم که روی هر فایل قابل صدا زدن است و promise را برمی‌گرداند
   return useCallback(
-    (fileName: string): Promise<void> => {
+    (fileName: string, cells?: CellType[]): Promise<boolean> => {
       const now = Date.now();
 
       if (mode === "instant") {
-        return saveAction(fileName);
+        return saveAction(fileName, cells);
       } else if (mode === "debounce") {
         if (timerRef.current) clearTimeout(timerRef.current);
         timerRef.current = setTimeout(() => {
-          saveAction(fileName);
+          saveAction(fileName, cells);
         }, debounceDelay);
-        return Promise.resolve();
+        return Promise.resolve(true);
       } else {
         // throttle
         if (now - lastRunRef.current >= throttleDelay) {
           lastRunRef.current = now;
-          return saveAction(fileName);
+          return saveAction(fileName, cells);
         }
-        return Promise.resolve();
+        return Promise.resolve(true);
       }
     },
     [mode, debounceDelay, throttleDelay, saveAction],
