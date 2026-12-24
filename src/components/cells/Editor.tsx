@@ -1,20 +1,12 @@
-import { Virtuoso } from "react-virtuoso";
-import CellWrapper from "./CellWrapper";
-import CellTitleBar from "./CellTitleBar";
+import React, { useCallback, useEffect, useRef } from "react";
+import { Virtuoso, type Components } from "react-virtuoso";
+import clsx from "clsx";
+import type { Editor as TiptapEditor } from "@tiptap/react";
+import { useAppearance } from "../../stores/appearance";
 import { useCellsContext } from "../contexts/cell/useCellsContext";
-import useCreatedNewCell from "../Hooks/useCreatedNewCell";
 import useFileName from "../contexts/fileName/useFileName";
 import useFilesContext from "../contexts/FilesContext/useFilesContext";
-import useSaveFile from "../SaveFile/useSaveFile";
-import Scroller from "./ScrollBar";
-import { useViewportHeight } from "../Hooks/useViewportHeight";
-import React, {
-  useEffect,
-  useRef,
-  useCallback,
-  CSSProperties,
-  useMemo,
-} from "react";
+import CellWrapper from "./CellWrapper";
 
 // ---------------------------
 // Memoized CellWrapper
@@ -22,49 +14,82 @@ import React, {
 const MemoizedCellWrapper = React.memo(CellWrapper, (prevProps, nextProps) => {
   return (
     prevProps.initialContent === nextProps.initialContent &&
-    prevProps.initialIsOpen === nextProps.initialIsOpen
+    prevProps.initialTitle === nextProps.initialTitle &&
+    prevProps.initialIsOpen === nextProps.initialIsOpen &&
+    prevProps.index === nextProps.index &&
+    prevProps.isOnly === nextProps.isOnly
   );
 });
 
-export default function TipTap() {
+const Page = ({ children }: { children: React.ReactNode }) => {
+  const full = useAppearance((s) => s.pageWidth === "full");
+  return (
+    <div
+      className={clsx(
+        "mx-auto w-full px-(--page-gutter)",
+        !full && "max-w-(--page-width)",
+      )}
+    >
+      {children}
+    </div>
+  );
+};
+
+const Scroller: Components["Scroller"] = React.forwardRef<
+  HTMLDivElement,
+  React.ComponentPropsWithoutRef<"div">
+>((props, ref) => (
+  <div
+    {...props}
+    ref={ref}
+    data-note-scroller
+    className="thin-scrollbar outline-none"
+  />
+));
+Scroller.displayName = "Scroller";
+
+const Header = () => <div className="h-4" />;
+
+/** Empty space after the text. A click on it continues writing at the end. */
+const Footer = () => {
+  const continueWriting = (e: React.MouseEvent<HTMLElement>) => {
+    const editors = e.currentTarget
+      .closest("[data-note-scroller]")
+      ?.querySelectorAll<HTMLElement & { editor?: TiptapEditor }>(
+        ".tiptap-editor",
+      );
+    editors?.[editors.length - 1]?.editor?.commands.focus("end");
+  };
+
+  return <div className="h-[40vh] cursor-text" onClick={continueWriting} />;
+};
+
+const components: Components = { Scroller, Header, Footer };
+
+export default function Editor() {
   const { cells, setCells, setIsDirty, hasLoadedOnce, setHasLoadedOnce } =
     useCellsContext();
-  const createdNewCell = useCreatedNewCell();
   const { fileName } = useFileName();
   const { activeFile } = useFilesContext();
-  const saveFile = useSaveFile();
-  const viewportHeight = useViewportHeight();
 
-  // ---------------------------
-  // Refs برای stable closure
-  // ---------------------------
-  const createdNewCellRef = useRef(createdNewCell);
   const hasLoadedOnceRef = useRef(hasLoadedOnce);
-  const saveShortcutRef = useRef<() => void>(() => {});
-
-  useEffect(() => {
-    createdNewCellRef.current = createdNewCell;
-  }, [createdNewCell]);
-
   useEffect(() => {
     hasLoadedOnceRef.current = hasLoadedOnce;
   }, [hasLoadedOnce]);
 
-  useEffect(() => {
-    saveShortcutRef.current = () => {
-      if (fileName) saveFile(fileName);
-    };
-  }, [fileName, saveFile]);
+  const markChanged = useCallback(() => {
+    if (hasLoadedOnceRef.current) setIsDirty(true);
+    else setHasLoadedOnce(true);
+  }, [setIsDirty, setHasLoadedOnce]);
 
   const handleContentUpdate = useCallback(
     (cellId: string, newContent: string) => {
       setCells((prev) =>
         prev.map((c) => (c.id === cellId ? { ...c, content: newContent } : c)),
       );
-      if (hasLoadedOnceRef.current) setIsDirty(true);
-      else setHasLoadedOnce(true);
+      markChanged();
     },
-    [setCells, setIsDirty, setHasLoadedOnce],
+    [setCells, markChanged],
   );
 
   const handleTitleUpdate = useCallback(
@@ -72,10 +97,9 @@ export default function TipTap() {
       setCells((prev) =>
         prev.map((c) => (c.id === cellId ? { ...c, title: newTitle } : c)),
       );
-      if (hasLoadedOnceRef.current) setIsDirty(true);
-      else setHasLoadedOnce(true);
+      markChanged();
     },
-    [setCells, setIsDirty, setHasLoadedOnce],
+    [setCells, markChanged],
   );
 
   const renderItem = useCallback(
@@ -83,105 +107,42 @@ export default function TipTap() {
       const cell = cells[index];
       if (!cell) return null;
 
-      const initialIsOpen = (() => {
-        const saved = localStorage.getItem(cell.id);
-        return saved !== null ? JSON.parse(saved) : true;
-      })();
-
-      const onUpdate = (newContent: string) =>
-        handleContentUpdate(cell.id, newContent);
-      const onTitleUpdate = (newTitle: string) =>
-        handleTitleUpdate(cell.id, newTitle);
+      const saved = localStorage.getItem(cell.id);
+      const initialIsOpen = saved !== null ? JSON.parse(saved) : true;
 
       return (
-        <div
-          key={cell.id}
-          className="mt-3 px-3 sm:px-4 md:px-8 animate-fade-in relative w-full max-w-3xl xl:max-w-4xl mx-auto"
-        >
-          <CellTitleBar
-            index={index}
-            cellId={cell.id}
-            initialTitle={cell.title || ""}
-            onTitleUpdate={onTitleUpdate}
-          />
+        <Page key={cell.id}>
           <MemoizedCellWrapper
-            initialContent={cell.content}
+            index={index}
+            isOnly={cells.length === 1}
             cellId={cell.id}
+            initialContent={cell.content}
+            initialTitle={cell.title || ""}
             initialIsOpen={initialIsOpen}
-            onContentUpdate={onUpdate}
+            onContentUpdate={(content) => handleContentUpdate(cell.id, content)}
+            onTitleUpdate={(title) => handleTitleUpdate(cell.id, title)}
           />
-        </div>
+        </Page>
       );
     },
     [cells, handleContentUpdate, handleTitleUpdate],
   );
-
-  // Footer Styel
-  const footerStyle: CSSProperties = useMemo(
-    () => ({
-      minHeight: Math.max(viewportHeight - 110, 0),
-    }),
-    [viewportHeight],
-  );
-
-  // * Footer
-
-  const Footer = useCallback(
-    () => <div style={footerStyle} className="w-full shrink-0" />,
-    [footerStyle],
-  );
-
-  // ---------------------------
-  // Handlers با useCallback
-  // ---------------------------
-  // const handleAddCell = useCallback(() => {
-  //   createdNewCellRef.current();
-  // }, []);
-
-  // ---------------------------
-  // Event Listeners
-  // ---------------------------
-  // useEffect(() => {
-  //   window.ipcRenderer.on("add-cell", handleAddCell);
-  //   return () => {
-  //     window.ipcRenderer.removeListener("add-cell", handleAddCell);
-  //   };
-  // }, [handleAddCell]);
-
-  // useEffect(() => {
-  //   const listener = () => saveShortcutRef.current();
-  //   window.ipcRenderer.on("shortcut:save", listener);
-
-  //   return () => {
-  //     window.ipcRenderer.removeListener("shortcut:save", listener);
-  //   };
-  // }, []);
-
-  // ---------------------------
-  // Render
-  // ---------------------------
 
   if (fileName !== activeFile) {
     return null; // Prevents Virtuoso glitch during file switch
   }
 
   return (
-    <Virtuoso
-      key={fileName}
-      style={{
-        height: Math.max(viewportHeight - 40, 0),
-        width: "100%",
-      }}
-      totalCount={cells.length}
-      className="bg-canvas-light dark:bg-canvas-dark"
-      defaultItemHeight={100}
-      overscan={150}
-      data-testid="cells-virtuoso"
-      components={{
-        Scroller,
-        Footer,
-      }}
-      itemContent={renderItem}
-    />
+    <main className="min-w-0 flex-1 bg-surface">
+      <Virtuoso
+        key={fileName}
+        totalCount={cells.length}
+        computeItemKey={(index) => cells[index]?.id ?? index}
+        defaultItemHeight={100}
+        overscan={150}
+        components={components}
+        itemContent={renderItem}
+      />
+    </main>
   );
 }

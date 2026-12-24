@@ -1,0 +1,14 @@
+/* کهربایی — modelled on Google Keep. Bright bar with dark text. */
+[data-theme="amber"] {
+  --accent: #ffc21a;
+  --accent-hover: #f0b000;
+  --on-accent: #2b1d00;
+  --accent-text: #855700;
+}
+.dark[data-theme="amber"],
+.dark [data-theme="amber"] {
+  --accent: #ffc940;
+  --accent-hover: #ffd66e;
+  --on-accent: #2b1d00;
+  --accent-text: #ffd66e;
+}

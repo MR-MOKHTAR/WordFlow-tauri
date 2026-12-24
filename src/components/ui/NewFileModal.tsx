@@ -1,60 +1,48 @@
-import {
-  ChangeEvent,
-  KeyboardEvent,
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
-import MyModal from "./MyModal";
-import useNewFile from "../contexts/newfile/useNewFile";
+import { FormEvent, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
+import MyModal from "./MyModal";
+import UnifiedButton from "./Buttons/UnifiedButton";
+import useNewFile from "../contexts/newfile/useNewFile";
 
 function NewFileModal() {
   const { t } = useTranslation();
   const [fileName, setFileName] = useState("");
   const { onClose, onCreate } = useNewFile();
+  const name = fileName.trim();
 
-  const handleSubmit = useCallback(() => {
-    if (!fileName.trim()) return;
-    onCreate(fileName.trim());
-    onClose();
-  }, [fileName, onCreate, onClose]);
-
-  const changeHandler = useCallback(
-    (e: ChangeEvent<HTMLInputElement>) => setFileName(e.target.value),
-    []
+  const handleSubmit = useCallback(
+    (e: FormEvent) => {
+      e.preventDefault();
+      if (!name) return;
+      onCreate(name);
+      onClose();
+    },
+    [name, onCreate, onClose],
   );
-
-  const keyDownHandler = useCallback(
-    (e: KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && handleSubmit(),
-    [handleSubmit]
-  );
-
-  useEffect(() => {
-    console.log("New File Modal");
-  });
 
   return (
-    <MyModal onClose={onClose} contentSize="sm">
-      <div className="flex items-center gap-x-3">
-        <input
-          type="text"
-          autoFocus
-          value={fileName}
-          placeholder={t("newFile.placeholder")}
-          aria-label="File Name"
-          onChange={changeHandler}
-          onKeyDown={keyDownHandler}
-          className="flex-1 rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-[#1E1F29] px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-stone-300"
-        />
-        <button
-          type="button"
-          onClick={handleSubmit}
-          className="px-4 py-2 rounded-md bg-blue-600 text-white text-sm hover:bg-blue-700 focus:outline-none cursor-pointer font-bold focus:ring-2 focus:ring-blue-500"
-        >
-          {t("newFile.create")}
-        </button>
-      </div>
+    <MyModal onClose={onClose} contentSize="sm" hasXbtn={false}>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <label htmlFor="new-note-name" className="font-bold">
+          {t("newFile.title")}
+        </label>
+        <div className="flex items-center gap-2">
+          <input
+            id="new-note-name"
+            type="text"
+            autoFocus
+            dir={fileName ? "auto" : undefined}
+            autoComplete="off"
+            value={fileName}
+            placeholder={t("newFile.placeholder")}
+            onChange={(e) => setFileName(e.target.value)}
+            className="h-9 min-w-0 flex-1 rounded-control border border-line-strong bg-surface px-3 text-sm outline-none placeholder:text-ink-faint focus:border-accent-text"
+          />
+          <UnifiedButton type="submit" variant="contained" disabled={!name}>
+            {t("newFile.create")}
+          </UnifiedButton>
+        </div>
+      </form>
     </MyModal>
   );
 }

@@ -4,16 +4,15 @@
     "delete": "Delete",
     "retry": "Retry",
     "save": "Save",
-    "warning": "Warning!"
+    "warning": "Warning!",
+    "close": "Close"
   },
   "header": {
-    "newNote": "New Note (Ctrl+N)",
-    "theme": "Toggle theme",
-    "language": "Language",
-    "fontSettings": "Font settings",
+    "newNote": "New note",
     "exportPdf": "Export PDF",
-    "save": "Save",
-    "saveTooltip": "Save (Ctrl+S)"
+    "settings": "Settings",
+    "showNotes": "Show note list",
+    "hideNotes": "Hide note list"
   },
   "language": {
     "fa": "فارسی",
@@ -21,16 +20,17 @@
     "en": "English"
   },
   "cell": {
-    "titlePlaceholder": "Cell title…",
-    "number": "Cell {{index}}",
-    "words": "Words",
-    "characters": "Characters"
+    "titlePlaceholder": "Title of section {{number}}",
+    "collapse": "Collapse section",
+    "expand": "Expand section",
+    "copy": "Copy section text",
+    "delete": "Delete section"
   },
   "delete": {
-    "message": "Deleting {{title}} cannot be undone.",
-    "confirm": "Are you sure you want to continue?",
-    "file": "file",
-    "note": "note"
+    "title": "Delete this {{title}}?",
+    "message": "It can't be restored afterwards.",
+    "file": "note",
+    "note": "section"
   },
   "pdf": {
     "generating": "Generating PDF…",
@@ -43,12 +43,6 @@
     "requestSent": "PDF export requested, please wait…",
     "openWindowError": "Failed to open the PDF save dialog"
   },
-  "font": {
-    "title": "Font Settings",
-    "software": "Software",
-    "system": "System",
-    "size": "Size"
-  },
   "align": {
     "tooltip": "Text alignment",
     "right": "Right",
@@ -58,31 +52,30 @@
   },
   "heading": {
     "tooltip": "Heading",
-    "normal": "Normal",
+    "normal": "Normal text",
     "h1": "Heading 1",
     "h2": "Heading 2",
     "h3": "Heading 3",
     "h4": "Heading 4"
   },
   "welcome": {
-    "title": "Welcome to WordFlow",
-    "subtitle": "Write your notes with focus and speed",
-    "createNote": "Create a new note",
-    "createNoteDesc": "Create a new file to start writing",
-    "shortcutNewNote": "New note",
-    "shortcutSearch": "Search files",
-    "shortcutSettings": "App settings"
+    "title": "No note is open",
+    "hint": "Open one from the list or create a new note.",
+    "newNote": "New note",
+    "search": "Search notes",
+    "settings": "Settings"
   },
   "newFile": {
-    "placeholder": "Enter a file name…",
+    "title": "Name of the new note",
+    "placeholder": "For example: Trip report",
     "create": "Create"
   },
   "toast": {
     "openOrCreateFile": "Please open a file or create a new one!",
-    "fileDeleted": "File {{name}} deleted successfully.",
-    "fileExists": "A file with this name already exists!",
-    "fileCreateError": "Failed to create file",
-    "fileRenamed": "File renamed to {{name}}.",
+    "fileDeleted": "“{{name}}” was deleted.",
+    "fileExists": "A note with this name already exists.",
+    "fileCreateError": "The note could not be created.",
+    "fileRenamed": "The note is now called “{{name}}”.",
     "loadFailed": "Could not open {{name}}. Please try again.",
     "saveFailed": "Not saved! Your text is still on screen; press Ctrl+S again.",
     "closeUnsaved": "Not saved! Copy your text first; closing again discards the unsaved changes."
@@ -90,5 +83,75 @@
   "contextMenu": {
     "rename": "Rename",
     "delete": "Delete"
+  },
+  "window": {
+    "close": "Close window",
+    "maximize": "Maximize window",
+    "minimize": "Minimize window"
+  },
+  "sidebar": {
+    "label": "Notes",
+    "search": "Search notes",
+    "noMatch": "No note has this name.",
+    "noteMenu": "Options for {{name}}"
+  },
+  "save": {
+    "now": "Save",
+    "saved": "Saved",
+    "unsaved": "Not saved"
+  },
+  "count": {
+    "words": "{{value}} words",
+    "characters": "{{value}} characters"
+  },
+  "toolbar": {
+    "label": "Text formatting",
+    "undo": "Undo",
+    "redo": "Redo",
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "strike": "Strikethrough",
+    "textColor": "Text color",
+    "clearColor": "Automatic color",
+    "highlight": "Highlight",
+    "clearHighlight": "No highlight",
+    "bulletList": "Bulleted list",
+    "orderedList": "Numbered list"
+  },
+  "colors": {
+    "red": "Red",
+    "orange": "Orange",
+    "gold": "Gold",
+    "yellow": "Yellow",
+    "green": "Green",
+    "blue": "Blue",
+    "purple": "Purple",
+    "pink": "Pink",
+    "gray": "Gray"
+  },
+  "settings": {
+    "theme": "App color",
+    "themes": {
+      "orange": "Orange",
+      "red": "Red",
+      "amber": "Amber",
+      "blue": "Blue"
+    },
+    "mode": "Appearance",
+    "modes": {
+      "light": "Light",
+      "dark": "Dark",
+      "system": "Auto"
+    },
+    "font": "Text font",
+    "smaller": "Smaller",
+    "larger": "Larger",
+    "pageWidth": "Text width",
+    "pageWidths": {
+      "readable": "Readable",
+      "full": "Full width"
+    },
+    "language": "Language"
   }
 }

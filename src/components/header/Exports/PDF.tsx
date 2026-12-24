@@ -58,7 +58,8 @@ export default function CreatePDF() {
         btnSize="sm"
         onClick={exportHandler}
         shape="md"
-        icon={<FaRegFilePdf size={16} />}
+        label={t("header.exportPdf")}
+        icon={<FaRegFilePdf size={15} />}
       />
     </Tooltip>
   );

@@ -1,0 +1,14 @@
+/* سرخ — modelled on Todoist and Pocket */
+[data-theme="red"] {
+  --accent: #d11a38;
+  --accent-hover: #ae1029;
+  --on-accent: #ffffff;
+  --accent-text: #bd1430;
+}
+.dark[data-theme="red"],
+.dark [data-theme="red"] {
+  --accent: #ff6b7d;
+  --accent-hover: #ff8c9a;
+  --on-accent: #33000a;
+  --accent-text: #ff8c9a;
+}

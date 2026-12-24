@@ -1,45 +1,37 @@
-import useToast from "../contexts/toast/useToast";
+import { memo, useEffect } from "react";
 import {
   MdCheckCircleOutline,
-  MdOutlineDangerous,
+  MdErrorOutline,
   MdInfoOutline,
 } from "react-icons/md";
-import { memo, useEffect } from "react";
-import clsx from "clsx";
+import useToast from "../contexts/toast/useToast";
+
+const icons = {
+  success: <MdCheckCircleOutline className="text-success" size={18} />,
+  error: <MdErrorOutline className="text-danger" size={18} />,
+  info: <MdInfoOutline className="text-accent-text" size={18} />,
+};
 
 function Toast() {
   const { isShowToast, setIsShowToast, toast } = useToast();
 
-  if (!isShowToast) return null;
-
-  const iconMap = {
-    success: <MdCheckCircleOutline className="text-green-500" size={20} />,
-    error: <MdOutlineDangerous className="text-red-500" size={20} />,
-    info: <MdInfoOutline className="text-blue-500" size={20} />,
-  };
-
   useEffect(() => {
     if (!isShowToast) return;
+    const timer = setTimeout(
+      () => setIsShowToast(false),
+      toast.duration ?? 3000,
+    );
+    return () => clearTimeout(timer);
+  }, [isShowToast, setIsShowToast, toast]);
 
-    const timer = setTimeout(() => {
-      setIsShowToast(false);
-    }, toast.duration ?? 3000);
-
-    return () => clearTimeout(timer); // جلوگیری از تایم‌اوت‌های تکراری
-  }, [isShowToast, setIsShowToast]);
+  if (!isShowToast) return null;
 
   return (
     <div
-      className={clsx(
-        "fixed z-[1111] top-14 left-6 flex items-center gap-2 pl-4 pr-3 py-2 rounded-lg shadow-lg border text-sm font-medium transition-all duration-300",
-        toast.type === "success"
-          ? "bg-green-50 border-green-400 text-green-700 dark:bg-green-900/20 dark:text-green-300"
-          : toast.type === "error"
-          ? "bg-red-50 border-red-400 text-red-700 dark:bg-red-900/20 dark:text-red-300"
-          : "bg-blue-50 border-blue-400 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300"
-      )}
+      role="status"
+      className="fixed end-4 top-[calc(var(--bar-height)+12px)] z-[1111] flex max-w-sm animate-pop-in items-center gap-2 rounded-panel bg-pop px-3 py-2 text-sm text-ink shadow-panel"
     >
-      {iconMap[toast.type || "success"]}
+      <span className="shrink-0">{icons[toast.type || "success"]}</span>
       <span>{toast.message}</span>
     </div>
   );

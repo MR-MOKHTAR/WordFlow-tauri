@@ -7,9 +7,15 @@ import useDeleteFile from "../contexts/DeleteFileModal/useDeleteFile";
 import useToast from "../contexts/toast/useToast";
 import useSaveFile from "../SaveFile/useSaveFile";
 import { renameNote } from "../../services/db/notesRepo";
+import { normalizeText } from "../../Utils/normalizeText";
 import FileItem from "./FileItem";
 
-export default function ListFiles() {
+type ListFilesProps = {
+  /** Shows only the notes whose name contains this text. */
+  query: string;
+};
+
+export default function ListFiles({ query }: ListFilesProps) {
   const { t } = useTranslation();
   const saveFile = useSaveFile({ mode: "instant" });
   const { fileName, setFileName } = useFileName();
@@ -59,9 +65,9 @@ export default function ListFiles() {
 
   // کلیک روی سه‌نقطه‌ی گوشه
   const handleMenuToggle = useCallback(
-    (e: MouseEvent<SVGElement, globalThis.MouseEvent>, file: string) => {
+    (e: MouseEvent<HTMLButtonElement>, file: string) => {
       e.stopPropagation();
-      setAnchorEl(e.currentTarget as unknown as HTMLElement);
+      setAnchorEl(e.currentTarget);
       setMenuPos(null);
       setMenuOpen((prev) => (prev === file ? null : file));
     },
@@ -124,29 +130,41 @@ export default function ListFiles() {
     [t, setSelectedFile, setOpenDeleteFileModal],
   );
 
+  const names = Object.keys(files);
+  const needle = normalizeText(query);
+  const visible = needle
+    ? names.filter((name) => normalizeText(name).includes(needle))
+    : names;
+
+  if (names.length > 0 && visible.length === 0) {
+    return (
+      <p className="px-3 py-2 text-xs leading-6 text-ink-muted">
+        {t("sidebar.noMatch")}
+      </p>
+    );
+  }
+
   return (
-    <div className="pt-2 px-0.5">
-      <ul className="space-y-0.5">
-        {Object.keys(files).map((file) => (
-          <FileItem
-            key={file}
-            file={file}
-            isActive={file === fileName}
-            isDirty={files[file].isDirty}
-            isRenaming={renamingFile === file}
-            handleFileClick={handleFileClick}
-            handleMenuToggle={(e) => handleMenuToggle(e, file)}
-            handleContextMenu={handleContextMenu}
-            onCommitRename={commitRename}
-            onCancelRename={cancelRename}
-            getMenuItems={getMenuItems}
-            anchorEl={anchorEl}
-            menuPos={menuPos}
-            menuOpen={menuOpen}
-            setMenuOpen={setMenuOpen}
-          />
-        ))}
-      </ul>
-    </div>
+    <ul className="flex flex-col gap-px px-2 pb-2">
+      {visible.map((file) => (
+        <FileItem
+          key={file}
+          file={file}
+          isActive={file === fileName}
+          isDirty={files[file].isDirty}
+          isRenaming={renamingFile === file}
+          handleFileClick={handleFileClick}
+          handleMenuToggle={handleMenuToggle}
+          handleContextMenu={handleContextMenu}
+          onCommitRename={commitRename}
+          onCancelRename={cancelRename}
+          getMenuItems={getMenuItems}
+          anchorEl={anchorEl}
+          menuPos={menuPos}
+          menuOpen={menuOpen}
+          setMenuOpen={setMenuOpen}
+        />
+      ))}
+    </ul>
   );
 }

@@ -1,0 +1,14 @@
+/* آبی — modelled on Microsoft Word */
+[data-theme="blue"] {
+  --accent: #185abd;
+  --accent-hover: #124a9e;
+  --on-accent: #ffffff;
+  --accent-text: #1553ae;
+}
+.dark[data-theme="blue"],
+.dark [data-theme="blue"] {
+  --accent: #6aa5ff;
+  --accent-hover: #8fbbff;
+  --on-accent: #001a3d;
+  --accent-text: #8fbbff;
+}

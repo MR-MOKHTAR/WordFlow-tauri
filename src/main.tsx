@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
+import "./stores/appearance";
 import "./components/i18next/i18n";
 import App from "./App";
 import FilesProvider from "./components/contexts/FilesContext/FilesContext.tsx";
@@ -12,7 +13,6 @@ import MainFileName from "./components/contexts/fileName/MainFileName";
 import CellsProvider from "./components/contexts/cell/CellsContext";
 import RemoveCellProvider from "./components/contexts/cell/Remove";
 import PDFProvider from "./components/contexts/ExportPDFModal/PDFProvider";
-import { CssBaseline } from "@mui/material";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
@@ -25,7 +25,6 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
                 <RemoveCellProvider>
                   <PDFProvider>
                     <NewFileProvider>
-                      <CssBaseline />
                       <App />
                     </NewFileProvider>
                   </PDFProvider>

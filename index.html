@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="rtl" class="dark">
+<html lang="fa" dir="rtl" data-theme="orange">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
@@ -10,7 +10,21 @@
   <body>
     <div id="root"></div>
     <script>
-      // Apply persisted language direction before React mounts to avoid a flash.
+      // Apply the saved theme and language direction before React mounts, to
+      // avoid a flash. The theme key is APPEARANCE_KEY in stores/appearance.ts.
+      (function () {
+        try {
+          var saved = JSON.parse(localStorage.getItem("wordflow.appearance"));
+          var state = (saved && saved.state) || {};
+          var root = document.documentElement;
+          if (state.theme) root.dataset.theme = state.theme;
+          var dark =
+            state.mode === "dark" ||
+            (state.mode === "system" &&
+              matchMedia("(prefers-color-scheme: dark)").matches);
+          root.classList.toggle("dark", dark);
+        } catch (e) {}
+      })();
       (function () {
         try {
           var lng = (localStorage.getItem("i18nextLng") || "fa").split("-")[0];

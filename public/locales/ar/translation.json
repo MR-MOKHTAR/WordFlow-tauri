@@ -4,16 +4,15 @@
     "delete": "حذف",
     "retry": "إعادة المحاولة",
     "save": "حفظ",
-    "warning": "تنبيه!"
+    "warning": "تنبيه!",
+    "close": "إغلاق"
   },
   "header": {
-    "newNote": "ملاحظة جديدة (Ctrl+N)",
-    "theme": "تبديل السمة",
-    "language": "اللغة",
-    "fontSettings": "إعدادات الخط",
+    "newNote": "ملاحظة جديدة",
     "exportPdf": "تصدير PDF",
-    "save": "حفظ",
-    "saveTooltip": "حفظ (Ctrl+S)"
+    "settings": "الإعدادات",
+    "showNotes": "إظهار قائمة الملاحظات",
+    "hideNotes": "إخفاء قائمة الملاحظات"
   },
   "language": {
     "fa": "فارسی",
@@ -21,16 +20,17 @@
     "en": "English"
   },
   "cell": {
-    "titlePlaceholder": "عنوان الخلية…",
-    "number": "خلية {{index}}",
-    "words": "الكلمات",
-    "characters": "الأحرف"
+    "titlePlaceholder": "عنوان القسم {{number}}",
+    "collapse": "طي القسم",
+    "expand": "فتح القسم",
+    "copy": "نسخ نص القسم",
+    "delete": "حذف القسم"
   },
   "delete": {
-    "message": "لا يمكن التراجع عن حذف {{title}}.",
-    "confirm": "هل أنت متأكد أنك تريد المتابعة؟",
-    "file": "ملف",
-    "note": "ملاحظة"
+    "title": "حذف {{title}}؟",
+    "message": "لا يمكن استعادته بعد الحذف.",
+    "file": "الملاحظة",
+    "note": "القسم"
   },
   "pdf": {
     "generating": "جارٍ إنشاء ملف PDF…",
@@ -43,12 +43,6 @@
     "requestSent": "تم إرسال طلب تصدير PDF، يرجى الانتظار…",
     "openWindowError": "فشل فتح نافذة حفظ PDF"
   },
-  "font": {
-    "title": "إعدادات الخط",
-    "software": "البرنامج",
-    "system": "النظام",
-    "size": "الحجم"
-  },
   "align": {
     "tooltip": "محاذاة النص",
     "right": "يمين",
@@ -58,31 +52,30 @@
   },
   "heading": {
     "tooltip": "عنوان",
-    "normal": "عادي",
+    "normal": "نص عادي",
     "h1": "عنوان ١",
     "h2": "عنوان ٢",
     "h3": "عنوان ٣",
     "h4": "عنوان ٤"
   },
   "welcome": {
-    "title": "مرحبًا بك في WordFlow",
-    "subtitle": "اكتب ملاحظاتك بتركيز وسرعة",
-    "createNote": "إنشاء ملاحظة جديدة",
-    "createNoteDesc": "أنشئ ملفًا جديدًا لبدء الكتابة",
-    "shortcutNewNote": "ملاحظة جديدة",
-    "shortcutSearch": "البحث في الملفات",
-    "shortcutSettings": "إعدادات التطبيق"
+    "title": "لا توجد ملاحظة مفتوحة",
+    "hint": "افتح واحدة من القائمة أو أنشئ ملاحظة جديدة.",
+    "newNote": "ملاحظة جديدة",
+    "search": "البحث عن ملاحظة",
+    "settings": "الإعدادات"
   },
   "newFile": {
-    "placeholder": "أدخل اسم الملف…",
+    "title": "اسم الملاحظة الجديدة",
+    "placeholder": "مثال: تقرير الرحلة",
     "create": "إنشاء"
   },
   "toast": {
     "openOrCreateFile": "يرجى فتح ملف أو إنشاء ملف جديد!",
-    "fileDeleted": "تم حذف الملف {{name}} بنجاح.",
-    "fileExists": "يوجد ملف بهذا الاسم بالفعل!",
-    "fileCreateError": "فشل إنشاء الملف",
-    "fileRenamed": "تمت إعادة تسمية الملف إلى {{name}}.",
+    "fileDeleted": "تم حذف الملاحظة «{{name}}».",
+    "fileExists": "توجد ملاحظة بهذا الاسم.",
+    "fileCreateError": "تعذّر إنشاء الملاحظة.",
+    "fileRenamed": "تغيّر اسم الملاحظة إلى «{{name}}».",
     "loadFailed": "تعذّر فتح {{name}}. حاول مرة أخرى.",
     "saveFailed": "لم يتم الحفظ! النص ما زال على الشاشة؛ اضغط Ctrl+S مرة أخرى.",
     "closeUnsaved": "لم يتم الحفظ! انسخ النص أولًا؛ الإغلاق مرة أخرى يحذف التغييرات غير المحفوظة."
@@ -90,5 +83,75 @@
   "contextMenu": {
     "rename": "إعادة تسمية",
     "delete": "حذف"
+  },
+  "window": {
+    "close": "إغلاق النافذة",
+    "maximize": "تكبير النافذة",
+    "minimize": "تصغير النافذة"
+  },
+  "sidebar": {
+    "label": "الملاحظات",
+    "search": "البحث عن ملاحظة",
+    "noMatch": "لا توجد ملاحظة بهذا الاسم.",
+    "noteMenu": "خيارات {{name}}"
+  },
+  "save": {
+    "now": "حفظ",
+    "saved": "تم الحفظ",
+    "unsaved": "غير محفوظ"
+  },
+  "count": {
+    "words": "{{value}} كلمة",
+    "characters": "{{value}} حرف"
+  },
+  "toolbar": {
+    "label": "تنسيق النص",
+    "undo": "تراجع",
+    "redo": "إعادة",
+    "bold": "غامق",
+    "italic": "مائل",
+    "underline": "تسطير",
+    "strike": "يتوسطه خط",
+    "textColor": "لون النص",
+    "clearColor": "لون تلقائي",
+    "highlight": "تمييز",
+    "clearHighlight": "بلا تمييز",
+    "bulletList": "قائمة نقطية",
+    "orderedList": "قائمة مرقمة"
+  },
+  "colors": {
+    "red": "أحمر",
+    "orange": "برتقالي",
+    "gold": "ذهبي",
+    "yellow": "أصفر",
+    "green": "أخضر",
+    "blue": "أزرق",
+    "purple": "بنفسجي",
+    "pink": "وردي",
+    "gray": "رمادي"
+  },
+  "settings": {
+    "theme": "لون التطبيق",
+    "themes": {
+      "orange": "برتقالي",
+      "red": "أحمر",
+      "amber": "كهرماني",
+      "blue": "أزرق"
+    },
+    "mode": "المظهر",
+    "modes": {
+      "light": "فاتح",
+      "dark": "داكن",
+      "system": "تلقائي"
+    },
+    "font": "خط النص",
+    "smaller": "أصغر",
+    "larger": "أكبر",
+    "pageWidth": "عرض النص",
+    "pageWidths": {
+      "readable": "مريح للقراءة",
+      "full": "العرض الكامل"
+    },
+    "language": "اللغة"
   }
 }

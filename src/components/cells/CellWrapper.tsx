@@ -6,20 +6,29 @@ import { CharacterCount } from "@tiptap/extensions";
 import { Plugin } from "prosemirror-state";
 import History from "@tiptap/extension-history";
 import TextAlignExtension from "@tiptap/extension-text-align";
-import CellHeader from "../cellHeader/CellHeader";
+import CellTitleBar from "./CellTitleBar";
 import TiptapCellEditor from "./TiptapCellEditor";
+import clsx from "clsx";
 import debounce from "lodash.debounce";
-import WordCount from "./WordCount";
+import { useActiveEditor } from "../../stores/activeEditor";
+import { scrollCaretIntoView } from "./scrollCaretIntoView";
 import useFilesContext from "../contexts/FilesContext/useFilesContext";
 import useSaveFile from "../SaveFile/useSaveFile";
 import { setCellFlush, clearCellFlush } from "./editorRegistry";
 
 type CellWrapperProps = {
   initialContent: string;
+  initialTitle: string;
   cellId: string;
+  index: number;
+  /** The note has no other section, so an empty title row would only take space. */
+  isOnly: boolean;
   onContentUpdate: (content: string) => void;
-  initialIsOpen: () => boolean;
+  onTitleUpdate: (title: string) => void;
+  initialIsOpen: boolean;
 };
+
+const AUTOSAVE_MAX_WAIT = 10_000;
 
 const RemoveOutline = Extension.create({
   name: "removeOutline",
@@ -38,12 +47,18 @@ const RemoveOutline = Extension.create({
 
 export default function CellWrapper({
   initialContent,
+  initialTitle,
   cellId,
+  index,
+  isOnly,
   onContentUpdate,
+  onTitleUpdate,
   initialIsOpen,
 }: CellWrapperProps) {
   const [content, setContent] = useState(initialContent);
   const [isOpen, setIsOpen] = useState(initialIsOpen);
+  const hasHeader = !isOnly || initialTitle !== "";
+  const showText = isOpen || !hasHeader;
   const { updateFileMeta, activeFile, files } = useFilesContext();
   const saveFile = useSaveFile({ mode: "instant" });
 
@@ -55,9 +70,13 @@ export default function CellWrapper({
 
   const debouncedUpdate = useMemo(
     () =>
-      debounce((html: string) => {
-        onContentUpdateRef.current(html);
-      }, 1000),
+      debounce(
+        (html: string) => {
+          onContentUpdateRef.current(html);
+        },
+        1000,
+        { maxWait: AUTOSAVE_MAX_WAIT },
+      ),
     [],
   );
 
@@ -91,6 +110,7 @@ export default function CellWrapper({
   const editorProps = useMemo(
     () => ({
       attributes: { class: "tiptap-editor" },
+      handleScrollToSelection: scrollCaretIntoView,
       handleDOMEvents: {
         dragstart: (_view: unknown, event: Event) => {
           event.preventDefault();
@@ -152,29 +172,26 @@ export default function CellWrapper({
     ];
   }, []);
 
-  const noScrollPlugin = new Plugin({
-    props: {
-      handleScrollToSelection() {
-        return true;
-      },
-    },
-  });
-
   const editor = useEditor({
     extensions,
     content,
     onUpdate: ({ editor }) => handleUpdate(editor.getHTML()),
+    onFocus: ({ editor }) => useActiveEditor.getState().setEditor(editor),
     onBlur: () => {
-      if (activeFile) {
+      if (activeFile && filesRef.current[activeFile]?.isDirty) {
         saveFile(activeFile);
       }
     },
     editorProps: editorProps,
   });
 
-  if (editor && !editor.isDestroyed) {
-    editor.registerPlugin(noScrollPlugin);
-  }
+  // The toolbar in the top bar works on the section that has the cursor.
+  useEffect(() => {
+    if (!editor) return;
+    const { offerEditor, releaseEditor } = useActiveEditor.getState();
+    offerEditor(editor);
+    return () => releaseEditor(editor);
+  }, [editor]);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -197,24 +214,24 @@ export default function CellWrapper({
   }, [editor, cellId, debouncedUpdate]);
 
   return (
-    <div
-      onClick={() => {
-        if (!isOpen) setIsOpen(true);
-      }}
-      className={`relative w-full mb-6 transition group shadow-sm hover:shadow-primary dark:shadow-none dark:border dark:border-white/5 bg-cell-light dark:bg-cell-dark rounded-xl duration-300 ease-in-out overflow-hidden ${
-        !isOpen ? "cursor-pointer" : ""
-      }`}
+    <section
+      className={clsx("group", index > 0 && "border-t border-line")}
+      aria-label={initialTitle || undefined}
     >
-      <CellHeader
-        editor={editor}
-        cellId={cellId}
-        isOpen={isOpen}
-        setIsOpen={setIsOpen}
-      />
-      {isOpen && (
+      {hasHeader && (
+        <CellTitleBar
+          index={index}
+          cellId={cellId}
+          editor={editor}
+          initialTitle={initialTitle}
+          onTitleUpdate={onTitleUpdate}
+          isOpen={isOpen}
+          onToggle={() => setIsOpen((open) => !open)}
+        />
+      )}
+      {showText && (
         <TiptapCellEditor key={cellId} content={content} editor={editor} />
       )}
-      {isOpen && <WordCount editor={editor} />}
-    </div>
+    </section>
   );
 }
