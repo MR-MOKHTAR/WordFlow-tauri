@@ -79,19 +79,6 @@ export type RemoveCellContextType = {
   setCellID: Dispatch<SetStateAction<string | null>>;
 };
 
-export type ExportPDFContextType = {
-  openExportModal: boolean;
-  setOpenExportModal: Dispatch<SetStateAction<boolean>>;
-  pdfPath: string;
-  setPdfPath: Dispatch<SetStateAction<string>>;
-  isGenerating: boolean;
-  setIsGenerating: Dispatch<SetStateAction<boolean>>;
-  isError: boolean;
-  setIsError: Dispatch<SetStateAction<boolean>>;
-  isDone: boolean;
-  setIsDone: Dispatch<SetStateAction<boolean>>;
-};
-
 export type NewFileContextType = {
   openNewFileModal: boolean;
   setOpenNewFileModal: Dispatch<SetStateAction<boolean>>;

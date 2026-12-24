@@ -13,6 +13,8 @@ import useAutosave from "./components/Hooks/useAutosave";
 import useShortcuts from "./components/Hooks/useShortcuts";
 import useSyncHtmlDir from "./components/Hooks/useSyncHtmlDir";
 import useToast from "./components/contexts/toast/useToast";
+import useWordLinkSync from "./components/word/useWordLinkSync";
+import useWriteBeforeClose from "./components/word/useWriteBeforeClose";
 
 function App() {
   const { fileName } = useFileName();
@@ -22,6 +24,8 @@ function App() {
   useSyncHtmlDir();
   useShortcuts();
   useAutosave();
+  useWordLinkSync();
+  const writeBeforeClose = useWriteBeforeClose();
 
   useEffect(() => {
     let isClosing = false;
@@ -46,6 +50,10 @@ function App() {
           setIsShowToast(true);
           return;
         }
+        if (!(await writeBeforeClose())) {
+          isClosing = false;
+          return;
+        }
         await appWindow.close(); // Re-trigger close
       }
     });
@@ -53,7 +61,7 @@ function App() {
     return () => {
       unlisten.then((f) => f());
     };
-  }, [fileName, saveFile, setToast, setIsShowToast, t]);
+  }, [fileName, saveFile, writeBeforeClose, setToast, setIsShowToast, t]);
 
   return (
     <div className="flex h-screen flex-col">

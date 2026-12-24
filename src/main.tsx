@@ -12,7 +12,6 @@ import ToastProvider from "./components/contexts/toast/proviter";
 import MainFileName from "./components/contexts/fileName/MainFileName";
 import CellsProvider from "./components/contexts/cell/CellsContext";
 import RemoveCellProvider from "./components/contexts/cell/Remove";
-import PDFProvider from "./components/contexts/ExportPDFModal/PDFProvider";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
@@ -23,11 +22,9 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
             <DeletedFileContext>
               <CellsProvider>
                 <RemoveCellProvider>
-                  <PDFProvider>
-                    <NewFileProvider>
-                      <App />
-                    </NewFileProvider>
-                  </PDFProvider>
+                  <NewFileProvider>
+                    <App />
+                  </NewFileProvider>
                 </RemoveCellProvider>
               </CellsProvider>
             </DeletedFileContext>

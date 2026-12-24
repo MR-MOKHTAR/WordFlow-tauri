@@ -1,11 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useEditor } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import { Extension } from "@tiptap/core";
-import { CharacterCount } from "@tiptap/extensions";
-import { Plugin } from "prosemirror-state";
-import History from "@tiptap/extension-history";
-import TextAlignExtension from "@tiptap/extension-text-align";
+import { useEditor, type Editor } from "@tiptap/react";
 import CellTitleBar from "./CellTitleBar";
 import TiptapCellEditor from "./TiptapCellEditor";
 import clsx from "clsx";
@@ -15,6 +9,7 @@ import { scrollCaretIntoView } from "./scrollCaretIntoView";
 import useFilesContext from "../contexts/FilesContext/useFilesContext";
 import useSaveFile from "../SaveFile/useSaveFile";
 import { setCellFlush, clearCellFlush } from "./editorRegistry";
+import { editorExtensions } from "./editorExtensions";
 
 type CellWrapperProps = {
   initialContent: string;
@@ -30,21 +25,6 @@ type CellWrapperProps = {
 
 const AUTOSAVE_MAX_WAIT = 10_000;
 
-const RemoveOutline = Extension.create({
-  name: "removeOutline",
-  addProseMirrorPlugins() {
-    return [
-      new Plugin({
-        props: {
-          decorations() {
-            return null;
-          },
-        },
-      }),
-    ];
-  },
-});
-
 export default function CellWrapper({
   initialContent,
   initialTitle,
@@ -55,24 +35,27 @@ export default function CellWrapper({
   onTitleUpdate,
   initialIsOpen,
 }: CellWrapperProps) {
-  const [content, setContent] = useState(initialContent);
   const [isOpen, setIsOpen] = useState(initialIsOpen);
   const hasHeader = !isOnly || initialTitle !== "";
   const showText = isOpen || !hasHeader;
   const { updateFileMeta, activeFile, files } = useFilesContext();
   const saveFile = useSaveFile({ mode: "instant" });
 
+  const initialContentRef = useRef(initialContent);
+  initialContentRef.current = initialContent;
   const onContentUpdateRef = useRef(onContentUpdate);
 
   useEffect(() => {
     onContentUpdateRef.current = onContentUpdate;
   }, [onContentUpdate]);
 
+  // Turning a long document into HTML takes a while, so it waits for a pause
+  // instead of happening on every key press.
   const debouncedUpdate = useMemo(
     () =>
       debounce(
-        (html: string) => {
-          onContentUpdateRef.current(html);
+        (editor: Editor) => {
+          if (!editor.isDestroyed) onContentUpdateRef.current(editor.getHTML());
         },
         1000,
         { maxWait: AUTOSAVE_MAX_WAIT },
@@ -93,9 +76,8 @@ export default function CellWrapper({
   }, [updateFileMeta]);
 
   const handleUpdate = useCallback(
-    (newContent: string) => {
-      setContent(newContent);
-      debouncedUpdate(newContent);
+    (editor: Editor) => {
+      debouncedUpdate(editor);
 
       if (activeFile) {
         const file = filesRef.current[activeFile];
@@ -129,53 +111,12 @@ export default function CellWrapper({
     [],
   );
 
-  const extensions = useMemo(() => {
-    return [
-      StarterKit.configure({
-        undoRedo: false,
-        orderedList: {
-          HTMLAttributes: {
-            class: "order-list",
-          },
-          keepAttributes: true,
-          keepMarks: true,
-        },
-        bulletList: {
-          HTMLAttributes: {
-            class: "bullet-list",
-          },
-          keepAttributes: true,
-          keepMarks: true,
-        },
-        heading: {
-          levels: [1, 2, 3, 4, 5, 6],
-        },
-        code: false,
-        codeBlock: false,
-        link: false,
-        strike: false,
-        blockquote: false,
-        underline: false,
-        dropcursor: false,
-        gapcursor: false,
-      }),
-      History.configure({ depth: 100, newGroupDelay: 500 }),
-      RemoveOutline,
-      CharacterCount.configure({
-        textCounter: (text) => [...new Intl.Segmenter().segment(text)].length,
-        wordCounter: (text) =>
-          text.split(/\s+/).filter((word) => word !== "").length,
-      }),
-      TextAlignExtension.configure({
-        types: ["heading", "paragraph", "listItem"],
-      }),
-    ];
-  }, []);
-
   const editor = useEditor({
-    extensions,
-    content,
-    onUpdate: ({ editor }) => handleUpdate(editor.getHTML()),
+    extensions: editorExtensions,
+    content: initialContent,
+    // Keeps tabs and repeated spaces of Word files.
+    parseOptions: { preserveWhitespace: "full" },
+    onUpdate: ({ editor }) => handleUpdate(editor),
     onFocus: ({ editor }) => useActiveEditor.getState().setEditor(editor),
     onBlur: () => {
       if (activeFile && filesRef.current[activeFile]?.isDirty) {
@@ -184,6 +125,14 @@ export default function CellWrapper({
     },
     editorProps: editorProps,
   });
+
+  // The editor is still alive here, and gone when the pause would be over.
+  useEffect(
+    () => () => {
+      debouncedUpdate.flush();
+    },
+    [debouncedUpdate],
+  );
 
   // The toolbar in the top bar works on the section that has the cursor.
   useEffect(() => {
@@ -206,11 +155,11 @@ export default function CellWrapper({
   useEffect(() => {
     if (!editor) return;
     setCellFlush(cellId, {
-      getContent: () => (editor.isDestroyed ? content : editor.getHTML()),
+      getContent: () =>
+        editor.isDestroyed ? initialContentRef.current : editor.getHTML(),
       cancelContent: () => debouncedUpdate.cancel(),
     });
     return () => clearCellFlush(cellId, ["getContent", "cancelContent"]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor, cellId, debouncedUpdate]);
 
   return (
@@ -230,7 +179,7 @@ export default function CellWrapper({
         />
       )}
       {showText && (
-        <TiptapCellEditor key={cellId} content={content} editor={editor} />
+        <TiptapCellEditor key={cellId} editor={editor} />
       )}
     </section>
   );

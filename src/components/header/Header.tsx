@@ -7,6 +7,8 @@ import SettingsPanel from "../settings/SettingsPanel";
 import FormatToolbar, { Divider } from "../toolbar/FormatToolbar";
 import ToolButton from "../toolbar/ToolButton";
 import CreatePDF from "./Exports/PDF";
+import SaveAsWord from "./Exports/Word";
+import OpenWord from "./OpenWord";
 import SaveStatus from "./SaveStatus";
 import WindowControls from "./WindowControls";
 import WordCount from "./WordCount";
@@ -41,6 +43,7 @@ export default function Header() {
         icon={<LuFilePlus2 size={16} />}
         onClick={() => setOpenNewFileModal(true)}
       />
+      <OpenWord />
 
       {fileName && (
         <>
@@ -60,6 +63,7 @@ export default function Header() {
         <>
           <WordCount />
           <SaveStatus />
+          <SaveAsWord />
           <CreatePDF />
         </>
       )}

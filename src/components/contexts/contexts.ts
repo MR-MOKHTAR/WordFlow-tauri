@@ -2,7 +2,6 @@ import { createContext } from "react";
 import {
   CellContextType,
   DeleteFileContextType,
-  ExportPDFContextType,
   FileNameContextType,
   FilesContextType,
   FontContextType,
@@ -17,7 +16,6 @@ const FileNameContext = createContext<FileNameContextType | null>(null);
 const FontModalContext = createContext<FontContextType | null>(null);
 const DeleteFileContext = createContext<DeleteFileContextType | null>(null);
 const RemoveCellContext = createContext<RemoveCellContextType | null>(null);
-const ExportPDFContext = createContext<ExportPDFContextType | null>(null);
 const NewFileContext = createContext<NewFileContextType | null>(null);
 const ToastContext = createContext<ToastContextType | null>(null);
 
@@ -28,7 +26,6 @@ export {
   FontModalContext,
   DeleteFileContext,
   RemoveCellContext,
-  ExportPDFContext,
   NewFileContext,
   ToastContext,
 };
