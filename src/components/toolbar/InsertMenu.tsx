@@ -9,9 +9,9 @@ import {
   LuUnlink,
 } from "react-icons/lu";
 import clsx from "clsx";
-import { insertPageBreak } from "../cells/document/objects";
-import { insertPicture } from "../cells/document/pictures";
-import useNotify from "../contexts/toast/useNotify";
+import { insertPageBreak } from "../editor/document/objects";
+import { insertPicture } from "../editor/document/pictures";
+import { notify } from "../../stores/toast";
 import ButtonWithIcon from "../ui/Buttons/ButtonWithIcon";
 import UnifiedButton from "../ui/Buttons/UnifiedButton";
 import MenuRow from "../ui/MenuRow";
@@ -124,7 +124,6 @@ function LinkRow({ editor, close }: { editor: Editor; close: () => void }) {
 /** Table, picture, link and page break. */
 export default function InsertMenu({ editor }: { editor: Editor }) {
   const { t } = useTranslation();
-  const notify = useNotify();
   const pictureInput = useRef<HTMLInputElement>(null);
 
   const addPicture = async (file: File | undefined) => {

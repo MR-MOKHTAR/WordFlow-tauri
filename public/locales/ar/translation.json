@@ -3,8 +3,6 @@
     "cancel": "إلغاء",
     "delete": "حذف",
     "retry": "إعادة المحاولة",
-    "save": "حفظ",
-    "warning": "تنبيه!",
     "close": "إغلاق"
   },
   "header": {
@@ -19,18 +17,10 @@
     "ar": "العربية",
     "en": "English"
   },
-  "cell": {
-    "titlePlaceholder": "عنوان القسم {{number}}",
-    "collapse": "طي القسم",
-    "expand": "فتح القسم",
-    "copy": "نسخ نص القسم",
-    "delete": "حذف القسم"
-  },
   "delete": {
     "title": "حذف {{title}}؟",
     "message": "لا يمكن استعادته بعد الحذف.",
-    "file": "الملاحظة",
-    "note": "القسم"
+    "file": "الملاحظة"
   },
   "pdf": {
     "generating": "جارٍ إنشاء ملف PDF…",
@@ -68,10 +58,9 @@
     "create": "إنشاء"
   },
   "toast": {
-    "openOrCreateFile": "يرجى فتح ملف أو إنشاء ملف جديد!",
     "fileDeleted": "تم حذف الملاحظة «{{name}}».",
+    "fileDeleteError": "تعذّر حذف الملاحظة. حاول مرة أخرى.",
     "fileExists": "توجد ملاحظة بهذا الاسم.",
-    "fileCreateError": "تعذّر إنشاء الملاحظة.",
     "fileRenamed": "تغيّر اسم الملاحظة إلى «{{name}}».",
     "loadFailed": "تعذّر فتح {{name}}. حاول مرة أخرى.",
     "saveFailed": "لم يتم الحفظ! النص ما زال على الشاشة؛ اضغط Ctrl+S مرة أخرى.",

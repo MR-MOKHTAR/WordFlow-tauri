@@ -2,19 +2,20 @@ import { create } from "zustand";
 import type { Editor } from "@tiptap/react";
 
 type ActiveEditorState = {
-  /** The editor that the toolbar in the top bar works on. */
+  /** The editor on the screen. The toolbar in the top bar works on it. */
   editor: Editor | null;
-  setEditor: (editor: Editor) => void;
-  /** Used when an editor mounts: takes the toolbar only if nothing else has it. */
-  offerEditor: (editor: Editor) => void;
-  releaseEditor: (editor: Editor) => void;
+  /** The `version` of the note that this editor shows. */
+  version: string | null;
 };
 
-export const useActiveEditor = create<ActiveEditorState>((set) => ({
+export const useActiveEditor = create<ActiveEditorState>(() => ({
   editor: null,
-  setEditor: (editor) => set({ editor }),
-  offerEditor: (editor) =>
-    set((s) => (s.editor && !s.editor.isDestroyed ? s : { editor })),
-  releaseEditor: (editor) =>
-    set((s) => (s.editor === editor ? { editor: null } : s)),
+  version: null,
 }));
+
+/** The text on the screen, if this version of a note is the one shown there. */
+export function readLiveText(version: string): string | null {
+  const active = useActiveEditor.getState();
+  if (active.version !== version || !active.editor) return null;
+  return active.editor.isDestroyed ? null : active.editor.getHTML();
+}

@@ -107,7 +107,7 @@ export async function isSourceUsed(key: string): Promise<boolean> {
     // A picture that was copied to another note is read from this copy too.
     `SELECT 1 FROM word_links JOIN notes ON notes.id = note_id
      WHERE source_key = ?
-     UNION SELECT 1 FROM cells WHERE instr(content, ?) > 0 LIMIT 1`,
+     UNION SELECT 1 FROM notes WHERE instr(content, ?) > 0 LIMIT 1`,
     [key, `${key}/`],
   );
   return rows.length > 0;

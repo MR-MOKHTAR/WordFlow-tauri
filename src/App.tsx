@@ -1,29 +1,24 @@
-import Header from "./components/header/Header";
-import SideBar from "./components/sideBar/SideBar";
-import Editor from "./components/cells/Editor";
 import { useEffect } from "react";
-import useFileName from "./components/contexts/fileName/useFileName";
-import WelcomeScreen from "./components/welcome/WelcomeScreen";
-import ShowModals from "./components/ui/ShowModals";
-import MyToast from "./components/ui/MyToast";
-import useSaveFile from "./components/SaveFile/useSaveFile";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useTranslation } from "react-i18next";
-import useAutosave from "./components/Hooks/useAutosave";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import NoteEditor from "./components/editor/NoteEditor";
+import Header from "./components/header/Header";
 import useShortcuts from "./components/Hooks/useShortcuts";
 import useSyncHtmlDir from "./components/Hooks/useSyncHtmlDir";
-import useToast from "./components/contexts/toast/useToast";
+import SideBar from "./components/sideBar/SideBar";
+import MyToast from "./components/ui/MyToast";
+import ShowModals from "./components/ui/ShowModals";
+import WelcomeScreen from "./components/welcome/WelcomeScreen";
 import useWordLinkSync from "./components/word/useWordLinkSync";
 import useWriteBeforeClose from "./components/word/useWriteBeforeClose";
+import { saveAllNotes, useOpenNoteName } from "./stores/notes";
+import { notify } from "./stores/toast";
 
 function App() {
-  const { fileName } = useFileName();
-  const saveFile = useSaveFile({ mode: "instant" });
+  const noteName = useOpenNoteName();
   const { t } = useTranslation();
-  const { setToast, setIsShowToast } = useToast();
   useSyncHtmlDir();
   useShortcuts();
-  useAutosave();
   useWordLinkSync();
   const writeBeforeClose = useWriteBeforeClose();
 
@@ -34,41 +29,33 @@ function App() {
     const unlisten = appWindow.onCloseRequested(async (event) => {
       if (isClosing) return; // Allow close to proceed
 
-      if (fileName) {
-        event.preventDefault(); // Pause closing to save
-        isClosing = true;
-        const saved = await saveFile(fileName);
-        if (!saved && !hasWarned) {
-          // Stay open once so the text can be copied; a second attempt closes.
-          isClosing = false;
-          hasWarned = true;
-          setToast({
-            type: "error",
-            message: t("toast.closeUnsaved"),
-            duration: 10000,
-          });
-          setIsShowToast(true);
-          return;
-        }
-        if (!(await writeBeforeClose())) {
-          isClosing = false;
-          return;
-        }
-        await appWindow.close(); // Re-trigger close
+      event.preventDefault(); // Pause closing to save
+      isClosing = true;
+      if (!(await saveAllNotes()) && !hasWarned) {
+        // Stay open once so the text can be copied; a second attempt closes.
+        isClosing = false;
+        hasWarned = true;
+        notify("error", t("toast.closeUnsaved"), 10000);
+        return;
       }
+      if (!(await writeBeforeClose())) {
+        isClosing = false;
+        return;
+      }
+      await appWindow.close(); // Re-trigger close
     });
 
     return () => {
       unlisten.then((f) => f());
     };
-  }, [fileName, saveFile, writeBeforeClose, setToast, setIsShowToast, t]);
+  }, [writeBeforeClose, t]);
 
   return (
     <div className="flex h-screen flex-col">
       <Header />
       <div className="flex min-h-0 flex-1">
         <SideBar />
-        {fileName ? <Editor /> : <WelcomeScreen />}
+        {noteName ? <NoteEditor /> : <WelcomeScreen />}
       </div>
       <ShowModals />
       <MyToast />

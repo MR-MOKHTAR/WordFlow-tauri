@@ -3,8 +3,6 @@
     "cancel": "انصراف",
     "delete": "حذف",
     "retry": "تلاش مجدد",
-    "save": "ذخیره",
-    "warning": "هشدار!",
     "close": "بستن"
   },
   "header": {
@@ -19,18 +17,10 @@
     "ar": "العربية",
     "en": "English"
   },
-  "cell": {
-    "titlePlaceholder": "عنوان بخش {{number}}",
-    "collapse": "بستن بخش",
-    "expand": "باز کردن بخش",
-    "copy": "کپی متن بخش",
-    "delete": "حذف بخش"
-  },
   "delete": {
     "title": "حذف {{title}}؟",
     "message": "پس از حذف، بازگرداندن آن ممکن نیست.",
-    "file": "یادداشت",
-    "note": "بخش"
+    "file": "یادداشت"
   },
   "pdf": {
     "generating": "در حال ساخت PDF…",
@@ -68,10 +58,9 @@
     "create": "ساختن"
   },
   "toast": {
-    "openOrCreateFile": "لطفاً یک فایل باز کنید یا فایل جدید بسازید!",
     "fileDeleted": "یادداشت «{{name}}» حذف شد.",
+    "fileDeleteError": "یادداشت حذف نشد. دوباره تلاش کنید.",
     "fileExists": "یادداشتی با این نام وجود دارد.",
-    "fileCreateError": "یادداشت ساخته نشد.",
     "fileRenamed": "نام یادداشت به «{{name}}» تغییر کرد.",
     "loadFailed": "یادداشت «{{name}}» باز نشد. دوباره تلاش کنید.",
     "saveFailed": "ذخیره نشد! متن هنوز روی صفحه است؛ دوباره Ctrl+S را بزنید.",

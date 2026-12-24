@@ -1,20 +1,18 @@
 import { useCallback } from "react";
-import useFileName from "../contexts/fileName/useFileName";
-import useSaveFile from "../SaveFile/useSaveFile";
+import { saveNote, useOpenNoteName } from "../../stores/notes";
 import { useWordLink } from "../../stores/wordLink";
 import useWriteWord from "./useWriteWord";
 
 /** What Ctrl+S does: saves the note, and the Word file that it belongs to. */
 export default function useSaveNote() {
-  const { fileName } = useFileName();
-  const saveFile = useSaveFile({ mode: "instant" });
+  const noteName = useOpenNoteName();
   const writeWord = useWriteWord();
 
   return useCallback(async () => {
-    if (!fileName || !(await saveFile(fileName))) return;
+    if (!noteName || !(await saveNote(noteName))) return;
     const { note, link } = useWordLink.getState();
-    if (note === fileName && link && (link.pending || !link.path)) {
-      await writeWord(fileName);
+    if (note === noteName && link && (link.pending || !link.path)) {
+      await writeWord(noteName);
     }
-  }, [fileName, saveFile, writeWord]);
+  }, [noteName, writeWord]);
 }

@@ -1,24 +1,26 @@
-import { FormEvent, useCallback, useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { createNote, showNote } from "../../stores/notes";
+import { usePanels } from "../../stores/panels";
+import { notify } from "../../stores/toast";
 import MyModal from "./MyModal";
 import UnifiedButton from "./Buttons/UnifiedButton";
-import useNewFile from "../contexts/newfile/useNewFile";
 
 function NewFileModal() {
   const { t } = useTranslation();
   const [fileName, setFileName] = useState("");
-  const { onClose, onCreate } = useNewFile();
+  const onClose = () => usePanels.getState().setNewNoteOpen(false);
   const name = fileName.trim();
 
-  const handleSubmit = useCallback(
-    (e: FormEvent) => {
-      e.preventDefault();
-      if (!name) return;
-      onCreate(name);
-      onClose();
-    },
-    [name, onCreate, onClose],
-  );
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!name) return;
+    const result = await createNote(name);
+    // The window stays open, so that another name can be given.
+    if (!result.success) return notify("error", result.error);
+    onClose();
+    await showNote(name);
+  };
 
   return (
     <MyModal onClose={onClose} contentSize="sm" hasXbtn={false}>

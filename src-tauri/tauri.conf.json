@@ -40,7 +40,6 @@
     ]
   },
   "plugins": {
-    "fs": {},
     "sql": {
       "preload": ["sqlite:wordflow.db"]
     }

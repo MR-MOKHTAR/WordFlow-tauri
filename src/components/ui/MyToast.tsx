@@ -4,7 +4,7 @@ import {
   MdErrorOutline,
   MdInfoOutline,
 } from "react-icons/md";
-import useToast from "../contexts/toast/useToast";
+import { useToast } from "../../stores/toast";
 
 const icons = {
   success: <MdCheckCircleOutline className="text-success" size={18} />,
@@ -13,25 +13,25 @@ const icons = {
 };
 
 function Toast() {
-  const { isShowToast, setIsShowToast, toast } = useToast();
+  const toast = useToast((s) => s.toast);
 
   useEffect(() => {
-    if (!isShowToast) return;
+    if (!toast) return;
     const timer = setTimeout(
-      () => setIsShowToast(false),
-      toast.duration ?? 3000,
+      () => useToast.setState({ toast: null }),
+      toast.duration,
     );
     return () => clearTimeout(timer);
-  }, [isShowToast, setIsShowToast, toast]);
+  }, [toast]);
 
-  if (!isShowToast) return null;
+  if (!toast) return null;
 
   return (
     <div
       role="status"
       className="fixed end-4 top-[calc(var(--bar-height)+12px)] z-[1111] flex max-w-sm animate-pop-in items-center gap-2 rounded-panel bg-pop px-3 py-2 text-sm text-ink shadow-panel"
     >
-      <span className="shrink-0">{icons[toast.type || "success"]}</span>
+      <span className="shrink-0">{icons[toast.type]}</span>
       <span>{toast.message}</span>
     </div>
   );
