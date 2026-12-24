@@ -1,28 +1,28 @@
-import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { LuCheck, LuSave } from "react-icons/lu";
-import useFilesContext from "../contexts/FilesContext/useFilesContext";
-import useFileName from "../contexts/fileName/useFileName";
-import useSaveFile from "../SaveFile/useSaveFile";
+import { useOpenNote } from "../../stores/notes";
+import { useWordLink } from "../../stores/wordLink";
 import Tooltip from "../ui/Tooltip";
+import useSaveNote from "../word/useSaveNote";
 
-/** Shows whether the note is saved. A click saves it, like Ctrl+S. */
+/**
+ * Shows whether the note is saved, also to its Word file if it has one. A click
+ * saves it, like Ctrl+S.
+ */
 export default function SaveStatus() {
   const { t } = useTranslation();
-  const { fileName } = useFileName();
-  const { files } = useFilesContext();
-  const saveFile = useSaveFile({ mode: "instant" });
-  const isDirty = !!fileName && !!files[fileName]?.isDirty;
-
-  const save = useCallback(() => {
-    if (fileName) saveFile(fileName);
-  }, [fileName, saveFile]);
+  const isChanged = useOpenNote()?.isDirty;
+  const save = useSaveNote();
+  const link = useWordLink((s) => s.link);
+  const isDirty = isChanged || link?.pending;
+  const wordFile = link?.path?.split(/[\\/]/).pop();
 
   return (
     <Tooltip
       content={
         <>
-          {t("save.now")} <bdi className="opacity-70">Ctrl+S</bdi>
+          {wordFile ? t("save.toWord", { name: wordFile }) : t("save.now")}{" "}
+          <bdi className="opacity-70">Ctrl+S</bdi>
         </>
       }
     >
@@ -32,7 +32,7 @@ export default function SaveStatus() {
         className="flex h-(--control-size) items-center gap-1.5 rounded-control px-2 text-xs whitespace-nowrap transition-colors duration-100 hover:bg-(--control-hover)"
       >
         {isDirty ? <LuSave size={15} /> : <LuCheck size={15} />}
-        <span className="max-md:sr-only" aria-live="polite">
+        <span className="max-lg:sr-only" aria-live="polite">
           {t(isDirty ? "save.unsaved" : "save.saved")}
         </span>
       </button>

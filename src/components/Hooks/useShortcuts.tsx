@@ -1,9 +1,11 @@
 import { useEffect, useRef } from "react";
 import { useAppearance } from "../../stores/appearance";
+import { useOpenNoteName } from "../../stores/notes";
 import { usePanels } from "../../stores/panels";
-import useFileName from "../contexts/fileName/useFileName";
-import useNewFile from "../contexts/newfile/useNewFile";
-import useSaveFile from "../SaveFile/useSaveFile";
+import useMakePdf from "../word/useMakePdf";
+import useOpenWord from "../word/useOpenWord";
+import useSaveNote from "../word/useSaveNote";
+import useWriteWord from "../word/useWriteWord";
 import { NOTE_SEARCH_ID } from "../sideBar/noteSearchId";
 
 /** Opens the note list if needed and puts the cursor in its search box. */
@@ -17,13 +19,18 @@ export function focusNoteSearch() {
  * key, so they work the same with a Persian, Arabic or English keyboard.
  */
 export default function useShortcuts() {
-  const { fileName } = useFileName();
-  const { setOpenNewFileModal } = useNewFile();
-  const saveFile = useSaveFile({ mode: "instant" });
+  const noteName = useOpenNoteName();
+  const saveNote = useSaveNote();
+  const writeWord = useWriteWord();
+  const openWord = useOpenWord();
+  const makePdf = useMakePdf();
 
   const actions: Record<string, () => void> = {
-    KeyS: () => fileName && saveFile(fileName),
-    KeyN: () => setOpenNewFileModal(true),
+    KeyS: saveNote,
+    "Shift+KeyS": () => noteName && writeWord(noteName, { choose: true }),
+    KeyO: openWord,
+    KeyP: () => noteName && makePdf(noteName),
+    KeyN: () => usePanels.getState().setNewNoteOpen(true),
     Backslash: () => useAppearance.getState().toggleSidebar(),
     Comma: () => usePanels.getState().setSettingsOpen(true),
     "Shift+KeyF": focusNoteSearch,

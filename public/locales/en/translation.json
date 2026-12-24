@@ -3,8 +3,6 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "retry": "Retry",
-    "save": "Save",
-    "warning": "Warning!",
     "close": "Close"
   },
   "header": {
@@ -19,29 +17,18 @@
     "ar": "العربية",
     "en": "English"
   },
-  "cell": {
-    "titlePlaceholder": "Title of section {{number}}",
-    "collapse": "Collapse section",
-    "expand": "Expand section",
-    "copy": "Copy section text",
-    "delete": "Delete section"
-  },
   "delete": {
     "title": "Delete this {{title}}?",
     "message": "It can't be restored afterwards.",
-    "file": "note",
-    "note": "section"
+    "file": "note"
   },
   "pdf": {
-    "generating": "Generating PDF…",
-    "success": "PDF created successfully.",
-    "error": "Failed to create PDF. Please try again.",
-    "folder": "Folder",
-    "app": "App",
-    "default": "Default",
-    "openFileFirst": "Open a file first to export a PDF!",
-    "requestSent": "PDF export requested, please wait…",
-    "openWindowError": "Failed to open the PDF save dialog"
+    "generating": "Making the PDF…",
+    "success": "The PDF is ready.",
+    "error": "The PDF could not be made.",
+    "open": "Open",
+    "showInFolder": "Show in folder",
+    "openError": "It did not open. The file is in the folder you picked."
   },
   "align": {
     "tooltip": "Text alignment",
@@ -71,10 +58,9 @@
     "create": "Create"
   },
   "toast": {
-    "openOrCreateFile": "Please open a file or create a new one!",
     "fileDeleted": "“{{name}}” was deleted.",
+    "fileDeleteError": "The note could not be deleted. Please try again.",
     "fileExists": "A note with this name already exists.",
-    "fileCreateError": "The note could not be created.",
     "fileRenamed": "The note is now called “{{name}}”.",
     "loadFailed": "Could not open {{name}}. Please try again.",
     "saveFailed": "Not saved! Your text is still on screen; press Ctrl+S again.",
@@ -98,7 +84,8 @@
   "save": {
     "now": "Save",
     "saved": "Saved",
-    "unsaved": "Not saved"
+    "unsaved": "Not saved",
+    "toWord": "Save to “{{name}}”"
   },
   "count": {
     "words": "{{value}} words",
@@ -153,6 +140,61 @@
       "full": "Full width"
     },
     "language": "Language"
+  },
+  "word": {
+    "open": "Open Word file",
+    "saveAs": "Save as Word file",
+    "files": "Word files",
+    "allFiles": "All files",
+    "opening": "Opening the file…",
+    "opened": "Opened “{{name}}”.",
+    "saved": "Saved “{{name}}”.",
+    "saveFailed": "The Word file was not saved. Try another place with Ctrl+Shift+S.",
+    "replace": "Replace",
+    "existsTitle": "This file already exists",
+    "existsMessage": "“{{name}}” is in this folder already. Replace it with the new file?",
+    "changedTitle": "The Word file changed outside the app",
+    "changedMessage": "Another program changed this file after it was last saved here. Replacing it loses those changes.",
+    "bothChangedTitle": "There are two versions of this file",
+    "bothChangedMessage": "Both the text in the app and the Word file have changed. Which one should open? Opening the Word file discards the version in the app.",
+    "takeFile": "Word file",
+    "takeNote": "Version in the app",
+    "sourceMissingTitle": "The original file is missing",
+    "sourceMissingMessage": "Without it, only the text and formatting on this page are saved. Things like headers and footnotes are lost.",
+    "savePlain": "Save this text",
+    "closeTitle": "The Word file is out of date",
+    "closeMessage": "“{{names}}” is saved in the app, but not in its Word file yet.",
+    "closeWrite": "Save to Word file",
+    "closeSkip": "Close anyway",
+    "failures": {
+      "notWord": "This file did not open. It is not a Word file, or it is damaged.",
+      "protected": "This file has a password. Remove it in another program first.",
+      "needsLibreOffice": "This kind of file needs LibreOffice to be installed. Files ending in docx open without it.",
+      "io": "The file did not open. It may have moved, or you may not be allowed to read it."
+    }
+  },
+  "insert": {
+    "label": "Insert",
+    "table": "Table",
+    "tableSize": "{{rows}} by {{cols}} table",
+    "picture": "Picture",
+    "link": "Link",
+    "linkAddress": "Link address",
+    "unlink": "Remove link",
+    "pageBreak": "New page",
+    "pictureError": "This picture did not open."
+  },
+  "table": {
+    "label": "Table",
+    "rowAbove": "Row above",
+    "rowBelow": "Row below",
+    "columnBefore": "Column before",
+    "columnAfter": "Column after",
+    "merge": "Merge cells",
+    "split": "Split cell",
+    "deleteRow": "Delete row",
+    "deleteColumn": "Delete column",
+    "deleteTable": "Delete table"
   },
   "update": {
     "title": "Updates",

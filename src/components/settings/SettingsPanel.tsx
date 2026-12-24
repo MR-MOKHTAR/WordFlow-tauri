@@ -12,7 +12,7 @@ import clsx from "clsx";
 import { COLOR_MODES, THEMES, type ColorMode } from "../../design/themes";
 import { useAppearance, type PageWidth } from "../../stores/appearance";
 import { usePanels } from "../../stores/panels";
-import useFont from "../contexts/FontModal/useFont";
+import { useTextFont } from "../../stores/textFont";
 import { SUPPORTED_LANGUAGES } from "../i18next/i18n";
 import UpdateSettings from "../updater/UpdateSettings";
 import ButtonWithIcon from "../ui/Buttons/ButtonWithIcon";
@@ -35,7 +35,7 @@ export default function SettingsPanel() {
   const { settingsOpen, setSettingsOpen } = usePanels();
   const { theme, setTheme, mode, setMode, pageWidth, setPageWidth } =
     useAppearance();
-  const { fontFamily, setFontFamily, fontSize, setFontSize } = useFont();
+  const { fontFamily, setFontFamily, fontSize, setFontSize } = useTextFont();
   const size = Number(fontSize);
   const language = (i18n.language || "fa").split("-")[0];
 

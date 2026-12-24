@@ -1,11 +1,11 @@
 import { useCallback } from "react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { releaseUrl, useUpdateStore } from "../../services/updater/updateStore";
-import useSaveOpenWork from "./useSaveOpenWork";
+import useWriteBeforeClose from "../word/useWriteBeforeClose";
 
 /** What the update card and the settings section can both do. */
 export default function useUpdateActions() {
-  const save = useSaveOpenWork();
+  const mayClose = useWriteBeforeClose();
   const failure = useUpdateStore((s) => s.failure);
   const download = useUpdateStore((s) => s.download);
   const installAndRestart = useUpdateStore((s) => s.installAndRestart);
@@ -17,8 +17,8 @@ export default function useUpdateActions() {
   }, []);
 
   const restart = useCallback(
-    () => installAndRestart(save),
-    [installAndRestart, save],
+    () => installAndRestart(mayClose),
+    [installAndRestart, mayClose],
   );
 
   return {

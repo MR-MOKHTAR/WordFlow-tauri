@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { BundleType, getBundleType, getVersion } from "@tauri-apps/api/app";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { check, type Update } from "@tauri-apps/plugin-updater";
+import { saveAllNotes } from "../../stores/notes";
 import {
   IGNORED_SNOOZE,
   LATER_SNOOZE,
@@ -49,8 +50,8 @@ type UpdateState = {
   checkIfDue: () => Promise<void>;
   checkNow: () => Promise<void>;
   download: () => Promise<void>;
-  /** `save` must reject if any open work could not be stored. */
-  installAndRestart: (save: () => Promise<void>) => Promise<void>;
+  /** `mayClose` can ask the user; the update waits if it resolves to false. */
+  installAndRestart: (mayClose: () => Promise<boolean>) => Promise<void>;
   remindLater: () => void;
   skipVersion: () => void;
   hideCard: () => void;
@@ -69,6 +70,10 @@ let pending: Update | null = null;
 // An AppImage is replaced as soon as it is downloaded; see `download`.
 let installed = false;
 let bundle: BundleType | null = null;
+
+async function saveNotes() {
+  if (!(await saveAllNotes())) throw new Error("A note could not be saved");
+}
 
 export const useUpdateStore = create<UpdateState>((set, get) => {
   const patchPrefs = (patch: Partial<UpdatePrefs>) => {
@@ -191,7 +196,7 @@ export const useUpdateStore = create<UpdateState>((set, get) => {
       }
     },
 
-    installAndRestart: async (save) => {
+    installAndRestart: async (mayClose) => {
       const { phase, failure } = get();
       const retrying = phase === "failed" && failure !== "download";
       if (!pending || (phase !== "ready" && !retrying)) return;
@@ -200,14 +205,18 @@ export const useUpdateStore = create<UpdateState>((set, get) => {
       let step: UpdateFailure = "save";
       try {
         // On Windows the installer ends the app, so nothing runs after it.
-        await save();
+        await saveNotes();
+        if (!(await mayClose())) {
+          set({ phase: "ready" });
+          return;
+        }
         if (!installed) {
           step = "install";
           await pending.install();
           installed = true;
           // A password prompt can stay open for a while, and typing goes on.
           step = "save";
-          await save();
+          await saveNotes();
         }
         step = "install";
         await relaunch();

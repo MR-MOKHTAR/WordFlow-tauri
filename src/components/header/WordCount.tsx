@@ -1,17 +1,14 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { countText } from "../../Utils/textStats";
-import { useCellsContext } from "../contexts/cell/useCellsContext";
+import { useOpenNote } from "../../stores/notes";
 import Tooltip from "../ui/Tooltip";
 
 /** Words of the whole note; the tooltip adds the number of characters. */
 export default function WordCount() {
   const { t, i18n } = useTranslation();
-  const { cells } = useCellsContext();
-  const { words, characters } = useMemo(
-    () => countText(cells.map((cell) => cell.content)),
-    [cells],
-  );
+  const content = useOpenNote()?.content ?? "";
+  const { words, characters } = useMemo(() => countText(content), [content]);
   const format = (value: number) => value.toLocaleString(i18n.language);
 
   return (
