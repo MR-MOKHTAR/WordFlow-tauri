@@ -13,6 +13,8 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
         .manage(commands::PdfFonts::default())
         .register_asynchronous_uri_scheme_protocol("wordmedia", |context, request, responder| {

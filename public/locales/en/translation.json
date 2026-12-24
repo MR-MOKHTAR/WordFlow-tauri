@@ -208,5 +208,40 @@
     "deleteRow": "Delete row",
     "deleteColumn": "Delete column",
     "deleteTable": "Delete table"
+  },
+  "update": {
+    "title": "Updates",
+    "check": "Check for updates",
+    "checking": "Checking…",
+    "upToDate": "You have the latest version.",
+    "checkFailed": "Couldn't check. Make sure you're online and try again.",
+    "current": "Current version: {{version}}",
+    "available": "Version {{version}} is available",
+    "install": "Update",
+    "later": "Later",
+    "skip": "Skip this version",
+    "hide": "Hide",
+    "downloading": "Downloading version {{version}}",
+    "downloadingShort": "Downloading…",
+    "progress": "{{done}} of {{total}} MB",
+    "keepWriting": "You can keep writing.",
+    "ready": "Version {{version}} is downloaded",
+    "readyHint": "It opens after a restart. Your writing is saved first.",
+    "readyHintPassword": "Installing asks for your system password. Your writing is saved first.",
+    "restart": "Restart",
+    "installing": "Installing…",
+    "openPage": "Download page",
+    "failed": {
+      "download": "The download didn't finish",
+      "save": "Your writing couldn't be saved",
+      "install": "The update wasn't installed"
+    },
+    "failedHint": {
+      "download": "Make sure you're online and try again.",
+      "save": "That's why the app didn't restart. None of your text was removed.",
+      "install": "Try again, or get the new version from the download page."
+    },
+    "auto": "Check automatically",
+    "autoHint": "Once a day, without interrupting you"
   }
 }

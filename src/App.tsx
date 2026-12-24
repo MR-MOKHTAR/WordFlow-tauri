@@ -8,6 +8,7 @@ import useSyncHtmlDir from "./components/Hooks/useSyncHtmlDir";
 import SideBar from "./components/sideBar/SideBar";
 import MyToast from "./components/ui/MyToast";
 import ShowModals from "./components/ui/ShowModals";
+import UpdateCard from "./components/updater/UpdateCard";
 import WelcomeScreen from "./components/welcome/WelcomeScreen";
 import useWordLinkSync from "./components/word/useWordLinkSync";
 import useWriteBeforeClose from "./components/word/useWriteBeforeClose";
@@ -59,6 +60,7 @@ function App() {
       </div>
       <ShowModals />
       <MyToast />
+      <UpdateCard />
     </div>
   );
 }
