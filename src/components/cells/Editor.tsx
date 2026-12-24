@@ -1,11 +1,10 @@
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback } from "react";
 import { Virtuoso, type Components } from "react-virtuoso";
 import clsx from "clsx";
 import type { Editor as TiptapEditor } from "@tiptap/react";
 import { useAppearance } from "../../stores/appearance";
 import { useCellsContext } from "../contexts/cell/useCellsContext";
 import useFileName from "../contexts/fileName/useFileName";
-import useFilesContext from "../contexts/FilesContext/useFilesContext";
 import CellWrapper from "./CellWrapper";
 
 // ---------------------------
@@ -67,29 +66,17 @@ const Footer = () => {
 const components: Components = { Scroller, Header, Footer };
 
 export default function Editor() {
-  const { cells, setCells, setIsDirty, hasLoadedOnce, setHasLoadedOnce } =
-    useCellsContext();
+  const { cells, setCells, setIsDirty } = useCellsContext();
   const { fileName } = useFileName();
-  const { activeFile } = useFilesContext();
-
-  const hasLoadedOnceRef = useRef(hasLoadedOnce);
-  useEffect(() => {
-    hasLoadedOnceRef.current = hasLoadedOnce;
-  }, [hasLoadedOnce]);
-
-  const markChanged = useCallback(() => {
-    if (hasLoadedOnceRef.current) setIsDirty(true);
-    else setHasLoadedOnce(true);
-  }, [setIsDirty, setHasLoadedOnce]);
 
   const handleContentUpdate = useCallback(
     (cellId: string, newContent: string) => {
       setCells((prev) =>
         prev.map((c) => (c.id === cellId ? { ...c, content: newContent } : c)),
       );
-      markChanged();
+      setIsDirty(true);
     },
-    [setCells, markChanged],
+    [setCells, setIsDirty],
   );
 
   const handleTitleUpdate = useCallback(
@@ -97,9 +84,9 @@ export default function Editor() {
       setCells((prev) =>
         prev.map((c) => (c.id === cellId ? { ...c, title: newTitle } : c)),
       );
-      markChanged();
+      setIsDirty(true);
     },
-    [setCells, markChanged],
+    [setCells, setIsDirty],
   );
 
   const renderItem = useCallback(
@@ -127,10 +114,6 @@ export default function Editor() {
     },
     [cells, handleContentUpdate, handleTitleUpdate],
   );
-
-  if (fileName !== activeFile) {
-    return null; // Prevents Virtuoso glitch during file switch
-  }
 
   return (
     <main className="min-w-0 flex-1 bg-surface">

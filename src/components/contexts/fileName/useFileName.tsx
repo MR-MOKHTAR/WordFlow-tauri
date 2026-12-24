@@ -1,9 +1,7 @@
-import { useContext } from "react";
-import { FileNameContext } from "../contexts";
+import useFilesContext from "../FilesContext/useFilesContext";
 
+/** The name of the open note. */
 export default function useFileName() {
-  const fileNameCTC = useContext(FileNameContext);
-  if (!fileNameCTC)
-    throw new Error("FileNameContext must be used within CellProvider");
-  return fileNameCTC;
+  const { activeFile } = useFilesContext();
+  return { fileName: activeFile };
 }

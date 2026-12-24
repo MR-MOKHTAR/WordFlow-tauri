@@ -11,7 +11,7 @@ import useSaveFile from "../SaveFile/useSaveFile";
 export default function useNoteDocument() {
   const { i18n } = useTranslation();
   const { fontFamily, fontSize } = useFont();
-  const saveFile = useSaveFile({ mode: "instant" });
+  const saveFile = useSaveFile();
 
   return useCallback(
     async (

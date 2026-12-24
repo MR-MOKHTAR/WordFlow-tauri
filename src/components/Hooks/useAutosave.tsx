@@ -10,7 +10,7 @@ const DELAY = 800;
  */
 export default function useAutosave() {
   const { files, activeFile } = useFilesContext();
-  const saveFile = useSaveFile({ mode: "instant" });
+  const saveFile = useSaveFile();
   const file = activeFile ? files[activeFile] : undefined;
   const isDirtyRef = useRef(false);
   isDirtyRef.current = !!file?.isDirty;

@@ -18,23 +18,10 @@
     "core:window:allow-destroy",
     "core:window:allow-toggle-maximize",
     "core:window:allow-start-dragging",
-    "fs:default",
-    "fs:read-dirs",
-    "fs:read-all",
-    "fs:scope",
-    "fs:allow-exists",
-    "fs:allow-app-read",
-    "fs:allow-app-read-recursive",
-    "fs:allow-write-text-file",
-    "fs:allow-remove",
     "sql:default",
     "sql:allow-load",
     "sql:allow-execute",
     "sql:allow-select",
-    "sql:allow-close",
-    "global-shortcut:allow-is-registered",
-    "global-shortcut:allow-register",
-    "global-shortcut:allow-unregister-all",
-    "global-shortcut:allow-unregister"
+    "sql:allow-close"
   ]
 }

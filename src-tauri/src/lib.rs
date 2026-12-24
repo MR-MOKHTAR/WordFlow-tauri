@@ -5,11 +5,6 @@ pub mod word;
 
 use tauri_plugin_sql::{Migration, MigrationKind};
 
-#[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
-}
-
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // اسکیمای دیتابیس: یادداشت‌ها و سلول‌ها (رابطه‌ای)
@@ -37,8 +32,6 @@ pub fn run() {
     }];
 
     tauri::Builder::default()
-        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .plugin(tauri_plugin_fs::init())
         .plugin(
             tauri_plugin_sql::Builder::default()
                 .add_migrations("sqlite:wordflow.db", migrations)
@@ -54,7 +47,6 @@ pub fn run() {
             });
         })
         .invoke_handler(tauri::generate_handler![
-            greet,
             commands::open_word,
             commands::save_word,
             commands::export_pdf,

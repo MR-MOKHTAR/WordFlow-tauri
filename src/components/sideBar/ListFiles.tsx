@@ -4,7 +4,7 @@ import { LuPencil, LuTrash2 } from "react-icons/lu";
 import useFilesContext from "../contexts/FilesContext/useFilesContext";
 import useFileName from "../contexts/fileName/useFileName";
 import useDeleteFile from "../contexts/DeleteFileModal/useDeleteFile";
-import useToast from "../contexts/toast/useToast";
+import useNotify from "../contexts/toast/useNotify";
 import useSaveFile from "../SaveFile/useSaveFile";
 import { renameNote } from "../../services/db/notesRepo";
 import { normalizeText } from "../../Utils/normalizeText";
@@ -17,50 +17,29 @@ type ListFilesProps = {
 
 export default function ListFiles({ query }: ListFilesProps) {
   const { t } = useTranslation();
-  const saveFile = useSaveFile({ mode: "instant" });
-  const { fileName, setFileName } = useFileName();
+  const saveFile = useSaveFile();
+  const { fileName } = useFileName();
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [menuPos, setMenuPos] = useState<{ x: number; y: number } | null>(null);
   const [renamingFile, setRenamingFile] = useState<string | null>(null);
 
-  const { files, activeFile, closeFile, openFileWithFetch, renameFile } =
-    useFilesContext();
+  const { files, openFileWithFetch, renameFile } = useFilesContext();
   const { setSelectedFile, setOpenDeleteFileModal } = useDeleteFile();
-  const { setToast, setIsShowToast } = useToast();
-
-  const showToast = useCallback(
-    (message: string, type: "success" | "error") => {
-      setToast({ message, type });
-      setIsShowToast(true);
-      setTimeout(() => setIsShowToast(false), 3000);
-    },
-    [setToast, setIsShowToast],
-  );
+  const notify = useNotify();
 
   const handleFileClick = useCallback(
     async (file: string) => {
-      const prevFile = activeFile;
-
-      // فایل قبلی را (در صورت تغییر) ببند تا ذخیره و حافظه‌اش آزاد شود.
       // ذخیره باید پیش از عوض شدن صفحه شروع شود تا متن زندهٔ ادیتورها را بخواند.
-      if (prevFile && prevFile !== file && files[prevFile]?.isDirty) {
-        void closeFile(prevFile, saveFile);
+      if (fileName && fileName !== file && files[fileName]?.isDirty) {
+        void saveFile(fileName);
       }
 
-      if (await openFileWithFetch(file)) setFileName(file);
-      else showToast(t("toast.loadFailed", { name: file }), "error");
+      if (!(await openFileWithFetch(file))) {
+        notify("error", t("toast.loadFailed", { name: file }));
+      }
     },
-    [
-      activeFile,
-      files,
-      openFileWithFetch,
-      setFileName,
-      closeFile,
-      saveFile,
-      showToast,
-      t,
-    ],
+    [fileName, files, openFileWithFetch, saveFile, notify, t],
   );
 
   // کلیک روی سه‌نقطه‌ی گوشه
@@ -92,20 +71,19 @@ export default function ListFiles({ query }: ListFilesProps) {
       const newName = rawName.trim().replace(/\.json$/i, "");
       if (!newName || newName === oldName) return;
       if (files[newName]) {
-        showToast(t("toast.fileExists"), "error");
+        notify("error", t("toast.fileExists"));
         return;
       }
 
       const res = await renameNote(oldName, newName);
       if (!res.success) {
-        showToast(res.error || t("toast.fileCreateError"), "error");
+        notify("error", res.error || t("toast.fileCreateError"));
         return;
       }
       renameFile(oldName, newName);
-      if (fileName === oldName) setFileName(newName);
-      showToast(t("toast.fileRenamed", { name: newName }), "success");
+      notify("success", t("toast.fileRenamed", { name: newName }));
     },
-    [files, fileName, renameFile, setFileName, showToast, t],
+    [files, renameFile, notify, t],
   );
 
   const cancelRename = useCallback(() => setRenamingFile(null), []);

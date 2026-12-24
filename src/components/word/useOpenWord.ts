@@ -31,29 +31,20 @@ function freeName(name: string, taken: string[]): string {
 export default function useOpenWord() {
   const { t } = useTranslation();
   const notify = useNotify();
-  const { fileName, setFileName } = useFileName();
-  const { files, openFileWithFetch, closeFile, updateCells } =
-    useFilesContext();
-  const saveFile = useSaveFile({ mode: "instant" });
+  const { fileName } = useFileName();
+  const { files, openFileWithFetch, updateCells } = useFilesContext();
+  const saveFile = useSaveFile();
 
   const show = useCallback(
     async (note: string) => {
       if (fileName && fileName !== note && files[fileName]?.isDirty) {
-        void closeFile(fileName, saveFile);
+        void saveFile(fileName);
       }
-      if (await openFileWithFetch(note)) setFileName(note);
-      else notify("error", t("toast.loadFailed", { name: note }));
+      if (!(await openFileWithFetch(note))) {
+        notify("error", t("toast.loadFailed", { name: note }));
+      }
     },
-    [
-      fileName,
-      files,
-      closeFile,
-      saveFile,
-      openFileWithFetch,
-      setFileName,
-      notify,
-      t,
-    ],
+    [fileName, files, saveFile, openFileWithFetch, notify, t],
   );
 
   /** The note of this file, unless the file has a newer version to read. */

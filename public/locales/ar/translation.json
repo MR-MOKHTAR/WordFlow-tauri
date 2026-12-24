@@ -70,6 +70,7 @@
   "toast": {
     "openOrCreateFile": "يرجى فتح ملف أو إنشاء ملف جديد!",
     "fileDeleted": "تم حذف الملاحظة «{{name}}».",
+    "fileDeleteError": "تعذّر حذف الملاحظة. حاول مرة أخرى.",
     "fileExists": "توجد ملاحظة بهذا الاسم.",
     "fileCreateError": "تعذّر إنشاء الملاحظة.",
     "fileRenamed": "تغيّر اسم الملاحظة إلى «{{name}}».",

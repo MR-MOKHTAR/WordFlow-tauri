@@ -12,15 +12,15 @@ import { useTranslation } from "react-i18next";
 import useAutosave from "./components/Hooks/useAutosave";
 import useShortcuts from "./components/Hooks/useShortcuts";
 import useSyncHtmlDir from "./components/Hooks/useSyncHtmlDir";
-import useToast from "./components/contexts/toast/useToast";
+import useNotify from "./components/contexts/toast/useNotify";
 import useWordLinkSync from "./components/word/useWordLinkSync";
 import useWriteBeforeClose from "./components/word/useWriteBeforeClose";
 
 function App() {
   const { fileName } = useFileName();
-  const saveFile = useSaveFile({ mode: "instant" });
+  const saveFile = useSaveFile();
   const { t } = useTranslation();
-  const { setToast, setIsShowToast } = useToast();
+  const notify = useNotify();
   useSyncHtmlDir();
   useShortcuts();
   useAutosave();
@@ -42,12 +42,7 @@ function App() {
           // Stay open once so the text can be copied; a second attempt closes.
           isClosing = false;
           hasWarned = true;
-          setToast({
-            type: "error",
-            message: t("toast.closeUnsaved"),
-            duration: 10000,
-          });
-          setIsShowToast(true);
+          notify("error", t("toast.closeUnsaved"), 10000);
           return;
         }
         if (!(await writeBeforeClose())) {
@@ -61,7 +56,7 @@ function App() {
     return () => {
       unlisten.then((f) => f());
     };
-  }, [fileName, saveFile, writeBeforeClose, setToast, setIsShowToast, t]);
+  }, [fileName, saveFile, writeBeforeClose, notify, t]);
 
   return (
     <div className="flex h-screen flex-col">

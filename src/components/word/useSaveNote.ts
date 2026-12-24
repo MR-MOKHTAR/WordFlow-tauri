@@ -7,7 +7,7 @@ import useWriteWord from "./useWriteWord";
 /** What Ctrl+S does: saves the note, and the Word file that it belongs to. */
 export default function useSaveNote() {
   const { fileName } = useFileName();
-  const saveFile = useSaveFile({ mode: "instant" });
+  const saveFile = useSaveFile();
   const writeWord = useWriteWord();
 
   return useCallback(async () => {

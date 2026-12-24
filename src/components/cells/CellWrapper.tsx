@@ -39,7 +39,7 @@ export default function CellWrapper({
   const hasHeader = !isOnly || initialTitle !== "";
   const showText = isOpen || !hasHeader;
   const { updateFileMeta, activeFile, files } = useFilesContext();
-  const saveFile = useSaveFile({ mode: "instant" });
+  const saveFile = useSaveFile();
 
   const initialContentRef = useRef(initialContent);
   initialContentRef.current = initialContent;

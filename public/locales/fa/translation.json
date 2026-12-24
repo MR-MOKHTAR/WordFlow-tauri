@@ -70,6 +70,7 @@
   "toast": {
     "openOrCreateFile": "لطفاً یک فایل باز کنید یا فایل جدید بسازید!",
     "fileDeleted": "یادداشت «{{name}}» حذف شد.",
+    "fileDeleteError": "یادداشت حذف نشد. دوباره تلاش کنید.",
     "fileExists": "یادداشتی با این نام وجود دارد.",
     "fileCreateError": "یادداشت ساخته نشد.",
     "fileRenamed": "نام یادداشت به «{{name}}» تغییر کرد.",

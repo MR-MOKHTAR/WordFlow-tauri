@@ -6,7 +6,6 @@ type FontContextProps = {
 };
 
 function FontProvider({ children }: FontContextProps) {
-  const [openFontModal, setOpenFontModal] = useState(false);
   const [fontSize, setFontSize] = useState(() => {
     return localStorage.getItem("fontSize") || "16";
   });
@@ -20,17 +19,8 @@ function FontProvider({ children }: FontContextProps) {
       setFontSize,
       fontFamily,
       setFontFamily,
-      openFontModal,
-      setOpenFontModal,
     }),
-    [
-      fontSize,
-      setFontSize,
-      fontFamily,
-      setFontFamily,
-      openFontModal,
-      setOpenFontModal,
-    ]
+    [fontSize, setFontSize, fontFamily, setFontFamily]
   );
 
   useEffect(() => {
