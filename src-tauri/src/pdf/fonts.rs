@@ -1,5 +1,7 @@
 //! The fonts for PDF files: the ones that ship with the app and the system's.
 
+use std::collections::HashSet;
+
 use typst::foundations::Bytes;
 use typst::layout::Abs;
 use typst::text::{Font, FontInfo, FontInstance, FontVariant, FontVariations, FontWeight};
@@ -56,6 +58,8 @@ const APP_FONTS: &[(&str, &[&str])] = &[
 
 pub struct Fonts {
     pub store: FontStore,
+    /// The families that ship with the app.
+    own: HashSet<String>,
 }
 
 impl Fonts {
@@ -81,8 +85,15 @@ impl Fonts {
                 }
             }
         }
+        let own = store.book().families().map(|(name, _)| name.to_string()).collect();
         store.extend(fonts::system());
-        Fonts { store }
+        Fonts { store, own }
+    }
+
+    /// The families that the system has and the app does not bring along.
+    pub fn installed(&self) -> Vec<String> {
+        let families = self.store.book().families().map(|(name, _)| name);
+        families.filter(|name| !self.own.contains(*name)).map(str::to_string).collect()
     }
 
     pub fn has(&self, family: &str) -> bool {
@@ -97,6 +108,7 @@ impl Fonts {
             Kind::Serif => &["Liberation Serif", "Tinos", "Noto Serif", "DejaVu Serif", "Amiri", "Vazir"],
             Kind::Sans => &["Liberation Sans", "Arimo", "Noto Sans", "DejaVu Sans", "Vazir"],
             Kind::Calibri => &["Carlito", "Liberation Sans", "Noto Sans", "DejaVu Sans", "Vazir"],
+            Kind::Samim => &["Samim FD", "Vazir"],
             Kind::Other => &["Vazir", "Noto Naskh Arabic", "Amiri"],
         };
         list.iter().copied().filter(|name| self.has(name)).collect()
@@ -153,6 +165,7 @@ enum Kind {
     Serif,
     Sans,
     Calibri,
+    Samim,
     Other,
 }
 
@@ -184,6 +197,8 @@ fn similar(name: &str) -> Kind {
         Kind::Serif
     } else if any(&["arial", "helvetica", "verdana"]) {
         Kind::Sans
+    } else if name == "samim" {
+        Kind::Samim
     } else {
         Kind::Other
     }

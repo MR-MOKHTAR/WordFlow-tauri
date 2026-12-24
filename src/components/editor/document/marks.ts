@@ -1,10 +1,14 @@
 import { Extension, Mark } from "@tiptap/core";
 import { TextStyle } from "@tiptap/extension-text-style";
+import { fontStack } from "../../../design/documentFonts";
 import { source } from "./attributes";
 import { inkInDarkMode, inkOn } from "./inkColors";
 
-/** Used when a font of the document isn't installed. */
-const FALLBACK_FONT = "var(--doc-font)";
+/** A CSS size in points, the unit of Word, or null for relative sizes. */
+export function toPoints(size: string | null): number | null {
+  const parts = /^([\d.]+)(pt|px)$/.exec(size ?? "");
+  return parts && Number(parts[1]) * (parts[2] === "px" ? 0.75 : 1);
+}
 
 /** `rgb(1, 2, 3)`, which the browser makes of every colour, as `#010203`. */
 function toHex(color: string): string | null {
@@ -47,15 +51,13 @@ export const TextLook = TextStyle.configure({
           element.style.fontFamily.split(",")[0].replace(/["']/g, "").trim() ||
           null,
         renderHTML: ({ fontFamily }) =>
-          fontFamily
-            ? {
-                style: `font-family: "${fontFamily.replace(/["\\;]/g, "")}", ${FALLBACK_FONT}`,
-              }
-            : {},
+          fontFamily ? { style: `font-family: ${fontStack(fontFamily)}` } : {},
       },
       fontSize: {
         default: null,
-        parseHTML: (element) => element.style.fontSize || null,
+        // Text pasted from web pages can have sizes that Word doesn't know.
+        parseHTML: ({ style }) =>
+          toPoints(style.fontSize) ? style.fontSize : null,
         renderHTML: ({ fontSize }) =>
           fontSize ? { style: `font-size: ${fontSize}` } : {},
       },

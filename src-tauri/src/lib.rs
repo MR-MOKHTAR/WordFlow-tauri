@@ -27,6 +27,8 @@ pub fn run() {
             commands::open_word,
             commands::save_word,
             commands::export_pdf,
+            commands::system_fonts,
+            commands::word_fonts,
             commands::file_modified,
             commands::store_media,
             commands::word_sources,

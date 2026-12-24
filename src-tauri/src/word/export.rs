@@ -9,7 +9,7 @@ use std::collections::{HashMap, HashSet};
 use super::import::{Place, Reader, WordDoc};
 use super::model::*;
 use super::package::Package;
-use super::styles::{Styles, flag, highlight_name, is_complex, is_rtl_char};
+use super::styles::{Styles, flag, highlight_name, installed_name, is_complex, is_rtl_char};
 use super::xml::{Document, Element, Node};
 
 #[rustfmt::skip]
@@ -1181,7 +1181,7 @@ fn change_look(
         if let Some(font) = &new.font {
             let mut el = Element::new("w:rFonts");
             for name in ["w:ascii", "w:hAnsi", "w:cs"] {
-                el.set_attr(name, font);
+                el.set_attr(name, installed_name(font));
             }
             properties.put_ordered(el, RUN_ORDER);
         }

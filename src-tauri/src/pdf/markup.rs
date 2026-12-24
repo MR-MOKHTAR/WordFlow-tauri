@@ -13,11 +13,11 @@ use super::{Fonts, Options, image_name};
 use crate::word::import::{Part, Reader, field_code};
 use crate::word::model::*;
 use crate::word::numbering::{Counters, Digits, format_number};
-use crate::word::styles::{Line, ParaLook, color, flag, is_complex, twips};
+use crate::word::styles::{self, Line, ParaLook, color, flag, is_complex, twips};
 use crate::word::xml::Element;
 use crate::word::{LoadMedia, WordDoc, split_by_direction};
 
-const DEFAULT_SIZE: f32 = 12.0;
+const DEFAULT_SIZE: f32 = styles::DEFAULT_SIZE as f32 / 2.0;
 const LIST_INDENT: f32 = 18.0;
 /// The space that Word leaves beside the text of a table cell.
 const CELL_MARGIN: f32 = 5.4;

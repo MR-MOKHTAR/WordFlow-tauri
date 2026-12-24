@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import clsx from "clsx";
 import debounce from "lodash.debounce";
@@ -11,11 +11,11 @@ import {
   useOpenNote,
   type Note,
 } from "../../stores/notes";
-import { useTextFont } from "../../stores/textFont";
 import { editorExtensions } from "./editorExtensions";
 import FindBar from "./find/FindBar";
 import { Find } from "./find/findExtension";
 import { scrollCaretIntoView } from "./scrollCaretIntoView";
+import useDocumentFont from "./useDocumentFont";
 
 /** A pause in typing after which the note is saved, and the longest wait for one. */
 const AUTOSAVE_PAUSE = 1000;
@@ -59,7 +59,7 @@ export default function NoteEditor() {
 
 function Text({ note: { id, version, content } }: { note: Note }) {
   const fullWidth = useAppearance((s) => s.pageWidth === "full");
-  const { fontFamily, fontSize } = useTextFont();
+  const style = useDocumentFont();
 
   // Later contents come from this very editor.
   const [initialContent] = useState(content);
@@ -94,13 +94,6 @@ function Text({ note: { id, version, content } }: { note: Note }) {
       }
     };
   }, [editor, version, autosave]);
-
-  const style: CSSProperties & Record<"--doc-font", string> = {
-    fontSize: Math.max(12, Number(fontSize)),
-    fontFamily,
-    // Stands in for fonts of Word files that aren't installed.
-    "--doc-font": `"${fontFamily}"`,
-  };
 
   return (
     <div

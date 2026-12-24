@@ -13,7 +13,7 @@ export default function WordCount() {
 
   return (
     <Tooltip content={t("count.characters", { value: format(characters) })}>
-      <span className="px-2 text-xs whitespace-nowrap opacity-90 max-lg:hidden">
+      <span className="px-2 text-xs whitespace-nowrap opacity-90 max-[1160px]:hidden">
         {t("count.words", { value: format(words) })}
       </span>
     </Tooltip>

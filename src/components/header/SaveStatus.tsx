@@ -32,7 +32,7 @@ export default function SaveStatus() {
         className="flex h-(--control-size) items-center gap-1.5 rounded-control px-2 text-xs whitespace-nowrap transition-colors duration-100 hover:bg-(--control-hover)"
       >
         {isDirty ? <LuSave size={15} /> : <LuCheck size={15} />}
-        <span className="max-lg:sr-only" aria-live="polite">
+        <span className="max-[1160px]:sr-only" aria-live="polite">
           {t(isDirty ? "save.unsaved" : "save.saved")}
         </span>
       </button>

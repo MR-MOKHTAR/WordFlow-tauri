@@ -32,6 +32,13 @@ export type OpenedWord = {
 export const openWord = (path: string) =>
   invoke<OpenedWord>("open_word", { path });
 
+/** What a Word file gives to text without a font of its own. Size in points. */
+export type BaseFont = { font: string | null; size: number };
+
+/** The fonts of body text and of the heading levels 1 to 6 in an opened file. */
+export const wordFonts = (key: string) =>
+  invoke<(BaseFont | null)[]>("word_fonts", { key });
+
 export type SaveRequest = {
   path: string;
   key: string | null;

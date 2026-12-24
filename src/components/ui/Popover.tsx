@@ -100,7 +100,11 @@ export default function Popover({
                 "thin-scrollbar z-[60] overflow-y-auto rounded-panel bg-pop p-1.5 text-sm text-ink shadow-panel outline-none",
                 className,
               )}
-              {...getFloatingProps()}
+              {...getFloatingProps({
+                // The toolbar keeps the focus in the text, but fields in here
+                // need it, and React passes their events on to the toolbar.
+                onMouseDown: (e) => e.stopPropagation(),
+              })}
             >
               {typeof children === "function"
                 ? children(() => setOpen(false))

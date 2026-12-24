@@ -91,6 +91,14 @@
     "words": "{{value}} words",
     "characters": "{{value}} characters"
   },
+  "font": {
+    "label": "Font and size of the text",
+    "size": "Size",
+    "smaller": "Smaller (Ctrl+[)",
+    "larger": "Larger (Ctrl+])",
+    "search": "Search fonts",
+    "clear": "Default font and size"
+  },
   "find": {
     "label": "Find in the text",
     "text": "Find",

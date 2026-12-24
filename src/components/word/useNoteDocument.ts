@@ -23,8 +23,7 @@ export default function useNoteDocument() {
       return {
         content: toDocument(saved.content),
         look: {
-          // The setting calls this font by the name of its file.
-          font: fontFamily === "Samim FD" ? "Samim" : fontFamily,
+          font: fontFamily,
           size: Number(fontSize) || 16,
           language: i18n.language.split("-")[0],
         },

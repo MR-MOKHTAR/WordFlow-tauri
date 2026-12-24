@@ -19,6 +19,7 @@ import { isRTL } from "../i18next/i18n";
 import AlignMenu from "./AlignMenu";
 import BlockStyleMenu from "./BlockStyleMenu";
 import { HighlightMenu, TextColorMenu } from "./ColorMenus";
+import FontMenu from "./FontMenu";
 import InsertMenu from "./InsertMenu";
 import TableMenu from "./TableMenu";
 import ToolButton from "./ToolButton";
@@ -93,6 +94,7 @@ function Tools({ editor }: { editor: Editor | null }) {
       <Divider />
 
       <BlockStyleMenu editor={editor} />
+      {editor && <FontMenu editor={editor} />}
       <Divider />
 
       <ToolButton
