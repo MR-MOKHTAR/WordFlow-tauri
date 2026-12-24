@@ -14,9 +14,9 @@ import useToast from "./components/contexts/toast/useToast";
 
 function App() {
   const { fileName } = useFileName();
-  const saveFile = useSaveFile({ mode: "instant" });
+  const saveFile = useSaveFile();
   const { t, i18n } = useTranslation();
-  const { setToast, setIsShowToast } = useToast();
+  const { showToast } = useToast();
   useSyncHtmlDir();
 
   const isLatin = (i18n.language || "fa").split("-")[0] === "en";
@@ -36,12 +36,11 @@ function App() {
           // Stay open once so the text can be copied; a second attempt closes.
           isClosing = false;
           hasWarned = true;
-          setToast({
+          showToast({
             type: "error",
             message: t("toast.closeUnsaved"),
             duration: 10000,
           });
-          setIsShowToast(true);
           return;
         }
         await appWindow.close(); // Re-trigger close
@@ -51,15 +50,7 @@ function App() {
     return () => {
       unlisten.then((f) => f());
     };
-  }, [fileName, saveFile, setToast, setIsShowToast, t]);
-
-  // useEffect(() => {
-  //   (async function setupShortcuts() {
-  //     await register("CommandOrControl+N", () =>
-  //       emit("shortcut", { action: "newCell" as const })
-  //     );
-  //   })();
-  // }, []);
+  }, [fileName, saveFile, showToast, t]);
 
   return (
     <div

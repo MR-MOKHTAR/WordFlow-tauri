@@ -13,16 +13,6 @@ function FilesProvider({ children }: { children: React.ReactNode }) {
     filesRef.current = files;
   }, [files]);
 
-  const activeFileRef = useRef(activeFile);
-
-  useEffect(() => {
-    activeFileRef.current = activeFile;
-  }, [activeFile]);
-
-  const cleanupTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>(
-    {}
-  );
-
   // Lists notes in the sidebar without opening them or reading their cells.
   const registerFiles = useCallback((names: string[]) => {
     setFiles((prev) => {
@@ -32,9 +22,7 @@ function FilesProvider({ children }: { children: React.ReactNode }) {
           name,
           cells: [],
           isDirty: false,
-          hasLoadedOnce: false,
           isLoaded: false,
-          lastOpened: 0,
         };
       }
       return next;
@@ -42,11 +30,6 @@ function FilesProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const openFile = useCallback((name: string, cells: CellType[]) => {
-    if (cleanupTimers.current[name]) {
-      clearTimeout(cleanupTimers.current[name]);
-      delete cleanupTimers.current[name];
-    }
-
     setFiles((prev) => {
       const existing = prev[name];
       return {
@@ -55,9 +38,7 @@ function FilesProvider({ children }: { children: React.ReactNode }) {
           name,
           cells: existing?.isLoaded ? existing.cells : cells,
           isDirty: existing?.isDirty ?? false,
-          hasLoadedOnce: true,
           isLoaded: true,
-          lastOpened: Date.now(),
         },
       };
     });
@@ -87,28 +68,6 @@ function FilesProvider({ children }: { children: React.ReactNode }) {
       return true;
     },
     [openFile]
-  );
-
-  const closeFile = useCallback(
-    async (name: string, saveFile: (fileName: string) => Promise<boolean>) => {
-      const file = filesRef.current[name];
-      if (!file) return;
-
-      // Keep the text in memory when it couldn't be written.
-      if (file.isDirty && !(await saveFile(name))) return;
-
-      clearTimeout(cleanupTimers.current[name]);
-      cleanupTimers.current[name] = setTimeout(() => {
-        delete cleanupTimers.current[name];
-        if (activeFileRef.current === name) return;
-        setFiles((prev) => {
-          const current = prev[name];
-          if (!current || current.isDirty) return prev;
-          return { ...prev, [name]: { ...current, cells: [], isLoaded: false } };
-        });
-      }, 2000);
-    },
-    []
   );
 
   const updateCells = useCallback(
@@ -147,10 +106,6 @@ function FilesProvider({ children }: { children: React.ReactNode }) {
   );
 
   const removeFile = useCallback((name: string) => {
-    if (cleanupTimers.current[name]) {
-      clearTimeout(cleanupTimers.current[name]);
-      delete cleanupTimers.current[name];
-    }
     setFiles((prev) => {
       const updated = { ...prev };
       delete updated[name];
@@ -161,10 +116,6 @@ function FilesProvider({ children }: { children: React.ReactNode }) {
 
   const renameFile = useCallback((oldName: string, newName: string) => {
     if (oldName === newName) return;
-    if (cleanupTimers.current[oldName]) {
-      clearTimeout(cleanupTimers.current[oldName]);
-      delete cleanupTimers.current[oldName];
-    }
     setFiles((prev) => {
       const current = prev[oldName];
       if (!current) return prev;
@@ -181,7 +132,6 @@ function FilesProvider({ children }: { children: React.ReactNode }) {
       activeFile,
       registerFiles,
       openFileWithFetch,
-      closeFile,
       setActiveFile,
       updateCells,
       updateFileMeta,
@@ -193,7 +143,6 @@ function FilesProvider({ children }: { children: React.ReactNode }) {
       activeFile,
       registerFiles,
       openFileWithFetch,
-      closeFile,
       setActiveFile,
       updateCells,
       updateFileMeta,

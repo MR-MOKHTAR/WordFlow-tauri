@@ -71,15 +71,15 @@ export async function createNote(
 /** Delete a note and all of its cells. */
 export async function deleteNote(
   name: string,
-): Promise<{ success: boolean; message?: string; error?: string }> {
-  const db = await getDb();
+): Promise<{ success: boolean; error?: string }> {
   try {
+    const db = await getDb();
     const id = await getNoteId(db, name);
     if (id != null) {
       await db.execute("DELETE FROM cells WHERE note_id = ?", [id]);
       await db.execute("DELETE FROM notes WHERE id = ?", [id]);
     }
-    return { success: true, message: i18n.t("toast.fileDeleted", { name }) };
+    return { success: true };
   } catch (err) {
     return { success: false, error: err instanceof Error ? err.message : String(err) };
   }

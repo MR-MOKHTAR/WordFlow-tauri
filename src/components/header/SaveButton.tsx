@@ -10,7 +10,7 @@ export default function SaveButton() {
   const { t } = useTranslation();
   const { activeFile } = useFilesContext();
 
-  const saveFile = useSaveFile({ mode: "instant", throttleDelay: 500 });
+  const saveFile = useSaveFile();
 
   const handleClick = useCallback(
     () => activeFile && saveFile(activeFile),

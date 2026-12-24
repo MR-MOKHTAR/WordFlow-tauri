@@ -1,4 +1,4 @@
-import { ReactNode, useMemo, useState } from "react";
+import { ReactNode, useCallback, useMemo, useState } from "react";
 import { ToastContext } from "../contexts";
 import { ToastContextType, ToastData } from "../../Types";
 
@@ -15,14 +15,20 @@ export default function ToastProvider({ children }: Props) {
     type: "success",
   });
 
+  const showToast = useCallback((next: ToastData) => {
+    setToast(next);
+    setIsShowToast(true);
+  }, []);
+
   const contextValue: ToastContextType = useMemo(
     () => ({
       isShowToast,
       setIsShowToast,
       toast,
       setToast,
+      showToast,
     }),
-    [isShowToast, toast]
+    [isShowToast, toast, showToast]
   );
 
   return (

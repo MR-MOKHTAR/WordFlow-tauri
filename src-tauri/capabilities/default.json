@@ -24,10 +24,6 @@
     "sql:allow-load",
     "sql:allow-execute",
     "sql:allow-select",
-    "sql:allow-close",
-    "global-shortcut:allow-is-registered",
-    "global-shortcut:allow-register",
-    "global-shortcut:allow-unregister-all",
-    "global-shortcut:allow-unregister"
+    "sql:allow-close"
   ]
 }

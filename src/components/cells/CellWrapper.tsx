@@ -45,7 +45,7 @@ export default function CellWrapper({
   const [content, setContent] = useState(initialContent);
   const [isOpen, setIsOpen] = useState(initialIsOpen);
   const { updateFileMeta, activeFile, files } = useFilesContext();
-  const saveFile = useSaveFile({ mode: "instant" });
+  const saveFile = useSaveFile();
 
   const onContentUpdateRef = useRef(onContentUpdate);
 

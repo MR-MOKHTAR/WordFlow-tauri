@@ -11,50 +11,32 @@ import FileItem from "./FileItem";
 
 export default function ListFiles() {
   const { t } = useTranslation();
-  const saveFile = useSaveFile({ mode: "instant" });
-  const { fileName, setFileName } = useFileName();
+  const saveFile = useSaveFile();
+  const { fileName } = useFileName();
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [menuPos, setMenuPos] = useState<{ x: number; y: number } | null>(null);
   const [renamingFile, setRenamingFile] = useState<string | null>(null);
 
-  const { files, activeFile, closeFile, openFileWithFetch, renameFile } =
-    useFilesContext();
+  const { files, openFileWithFetch, renameFile } = useFilesContext();
   const { setSelectedFile, setOpenDeleteFileModal } = useDeleteFile();
-  const { setToast, setIsShowToast } = useToast();
-
-  const showToast = useCallback(
-    (message: string, type: "success" | "error") => {
-      setToast({ message, type });
-      setIsShowToast(true);
-      setTimeout(() => setIsShowToast(false), 3000);
-    },
-    [setToast, setIsShowToast],
-  );
+  const { showToast } = useToast();
 
   const handleFileClick = useCallback(
     async (file: string) => {
-      const prevFile = activeFile;
-
-      // فایل قبلی را (در صورت تغییر) ببند تا ذخیره و حافظه‌اش آزاد شود.
       // ذخیره باید پیش از عوض شدن صفحه شروع شود تا متن زندهٔ ادیتورها را بخواند.
-      if (prevFile && prevFile !== file && files[prevFile]?.isDirty) {
-        void closeFile(prevFile, saveFile);
+      if (fileName && fileName !== file && files[fileName]?.isDirty) {
+        void saveFile(fileName);
       }
 
-      if (await openFileWithFetch(file)) setFileName(file);
-      else showToast(t("toast.loadFailed", { name: file }), "error");
+      if (!(await openFileWithFetch(file))) {
+        showToast({
+          type: "error",
+          message: t("toast.loadFailed", { name: file }),
+        });
+      }
     },
-    [
-      activeFile,
-      files,
-      openFileWithFetch,
-      setFileName,
-      closeFile,
-      saveFile,
-      showToast,
-      t,
-    ],
+    [fileName, files, openFileWithFetch, saveFile, showToast, t],
   );
 
   // کلیک روی سه‌نقطه‌ی گوشه
@@ -86,20 +68,25 @@ export default function ListFiles() {
       const newName = rawName.trim().replace(/\.json$/i, "");
       if (!newName || newName === oldName) return;
       if (files[newName]) {
-        showToast(t("toast.fileExists"), "error");
+        showToast({ type: "error", message: t("toast.fileExists") });
         return;
       }
 
       const res = await renameNote(oldName, newName);
       if (!res.success) {
-        showToast(res.error || t("toast.fileCreateError"), "error");
+        showToast({
+          type: "error",
+          message: res.error || t("toast.fileCreateError"),
+        });
         return;
       }
       renameFile(oldName, newName);
-      if (fileName === oldName) setFileName(newName);
-      showToast(t("toast.fileRenamed", { name: newName }), "success");
+      showToast({
+        type: "success",
+        message: t("toast.fileRenamed", { name: newName }),
+      });
     },
-    [files, fileName, renameFile, setFileName, showToast, t],
+    [files, renameFile, showToast, t],
   );
 
   const cancelRename = useCallback(() => setRenamingFile(null), []);

@@ -27,10 +27,7 @@ function ShowModals() {
   const { cells, setCells } = useCellsContext();
   const { activeFile } = useFilesContext();
 
-  const saveFile = useSaveFile({
-    mode: "instant",
-    debounceDelay: 1000,
-  });
+  const saveFile = useSaveFile();
 
   const { openNewFileModal } = useNewFile();
 

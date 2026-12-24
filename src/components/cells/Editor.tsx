@@ -2,19 +2,10 @@ import { Virtuoso } from "react-virtuoso";
 import CellWrapper from "./CellWrapper";
 import CellTitleBar from "./CellTitleBar";
 import { useCellsContext } from "../contexts/cell/useCellsContext";
-import useCreatedNewCell from "../Hooks/useCreatedNewCell";
 import useFileName from "../contexts/fileName/useFileName";
-import useFilesContext from "../contexts/FilesContext/useFilesContext";
-import useSaveFile from "../SaveFile/useSaveFile";
 import Scroller from "./ScrollBar";
 import { useViewportHeight } from "../Hooks/useViewportHeight";
-import React, {
-  useEffect,
-  useRef,
-  useCallback,
-  CSSProperties,
-  useMemo,
-} from "react";
+import React, { useCallback, CSSProperties, useMemo } from "react";
 
 // ---------------------------
 // Memoized CellWrapper
@@ -27,44 +18,18 @@ const MemoizedCellWrapper = React.memo(CellWrapper, (prevProps, nextProps) => {
 });
 
 export default function TipTap() {
-  const { cells, setCells, setIsDirty, hasLoadedOnce, setHasLoadedOnce } =
-    useCellsContext();
-  const createdNewCell = useCreatedNewCell();
+  const { cells, setCells, setIsDirty } = useCellsContext();
   const { fileName } = useFileName();
-  const { activeFile } = useFilesContext();
-  const saveFile = useSaveFile();
   const viewportHeight = useViewportHeight();
-
-  // ---------------------------
-  // Refs برای stable closure
-  // ---------------------------
-  const createdNewCellRef = useRef(createdNewCell);
-  const hasLoadedOnceRef = useRef(hasLoadedOnce);
-  const saveShortcutRef = useRef<() => void>(() => {});
-
-  useEffect(() => {
-    createdNewCellRef.current = createdNewCell;
-  }, [createdNewCell]);
-
-  useEffect(() => {
-    hasLoadedOnceRef.current = hasLoadedOnce;
-  }, [hasLoadedOnce]);
-
-  useEffect(() => {
-    saveShortcutRef.current = () => {
-      if (fileName) saveFile(fileName);
-    };
-  }, [fileName, saveFile]);
 
   const handleContentUpdate = useCallback(
     (cellId: string, newContent: string) => {
       setCells((prev) =>
         prev.map((c) => (c.id === cellId ? { ...c, content: newContent } : c)),
       );
-      if (hasLoadedOnceRef.current) setIsDirty(true);
-      else setHasLoadedOnce(true);
+      setIsDirty(true);
     },
-    [setCells, setIsDirty, setHasLoadedOnce],
+    [setCells, setIsDirty],
   );
 
   const handleTitleUpdate = useCallback(
@@ -72,10 +37,9 @@ export default function TipTap() {
       setCells((prev) =>
         prev.map((c) => (c.id === cellId ? { ...c, title: newTitle } : c)),
       );
-      if (hasLoadedOnceRef.current) setIsDirty(true);
-      else setHasLoadedOnce(true);
+      setIsDirty(true);
     },
-    [setCells, setIsDirty, setHasLoadedOnce],
+    [setCells, setIsDirty],
   );
 
   const renderItem = useCallback(
@@ -132,38 +96,8 @@ export default function TipTap() {
   );
 
   // ---------------------------
-  // Handlers با useCallback
-  // ---------------------------
-  // const handleAddCell = useCallback(() => {
-  //   createdNewCellRef.current();
-  // }, []);
-
-  // ---------------------------
-  // Event Listeners
-  // ---------------------------
-  // useEffect(() => {
-  //   window.ipcRenderer.on("add-cell", handleAddCell);
-  //   return () => {
-  //     window.ipcRenderer.removeListener("add-cell", handleAddCell);
-  //   };
-  // }, [handleAddCell]);
-
-  // useEffect(() => {
-  //   const listener = () => saveShortcutRef.current();
-  //   window.ipcRenderer.on("shortcut:save", listener);
-
-  //   return () => {
-  //     window.ipcRenderer.removeListener("shortcut:save", listener);
-  //   };
-  // }, []);
-
-  // ---------------------------
   // Render
   // ---------------------------
-
-  if (fileName !== activeFile) {
-    return null; // Prevents Virtuoso glitch during file switch
-  }
 
   return (
     <Virtuoso

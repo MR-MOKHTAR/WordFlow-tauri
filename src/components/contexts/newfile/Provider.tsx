@@ -1,13 +1,11 @@
 import { memo, ReactNode, useCallback, useMemo, useState } from "react";
 import { NewFileContext } from "../contexts";
 
-import useFileName from "../fileName/useFileName";
 import useFilesContext from "../FilesContext/useFilesContext";
 import { createNote } from "../../../services/db/notesRepo";
 import i18n from "../../i18next/i18n";
 
 function NewFileProvider({ children }: { children: ReactNode }) {
-  const { setFileName } = useFileName();
   const { openFileWithFetch } = useFilesContext();
 
   const [openNewFileModal, setOpenNewFileModal] = useState(false);
@@ -24,11 +22,10 @@ function NewFileProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      if (await openFileWithFetch(name)) setFileName(name);
-      else alert(i18n.t("toast.loadFailed", { name }));
+      if (!(await openFileWithFetch(name))) alert(i18n.t("toast.loadFailed", { name }));
       setOpenNewFileModal(false);
     },
-    [setFileName, openFileWithFetch]
+    [openFileWithFetch]
   );
 
   const contextValue = useMemo(

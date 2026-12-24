@@ -80,6 +80,7 @@
   "toast": {
     "openOrCreateFile": "يرجى فتح ملف أو إنشاء ملف جديد!",
     "fileDeleted": "تم حذف الملف {{name}} بنجاح.",
+    "fileDeleteError": "تعذّر حذف الملف. حاول مرة أخرى.",
     "fileExists": "يوجد ملف بهذا الاسم بالفعل!",
     "fileCreateError": "فشل إنشاء الملف",
     "fileRenamed": "تمت إعادة تسمية الملف إلى {{name}}.",
