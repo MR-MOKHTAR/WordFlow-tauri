@@ -13,6 +13,7 @@ import useAutosave from "./components/Hooks/useAutosave";
 import useShortcuts from "./components/Hooks/useShortcuts";
 import useSyncHtmlDir from "./components/Hooks/useSyncHtmlDir";
 import useToast from "./components/contexts/toast/useToast";
+import UpdateCard from "./components/updater/UpdateCard";
 
 function App() {
   const { fileName } = useFileName();
@@ -64,6 +65,7 @@ function App() {
       </div>
       <ShowModals />
       <MyToast />
+      <UpdateCard />
     </div>
   );
 }

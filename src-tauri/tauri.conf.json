@@ -48,6 +48,13 @@
     "fs": {},
     "sql": {
       "preload": ["sqlite:wordflow.db"]
+    },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDk5QTQ2MUVFQzJDQUE4RDcKUldUWHFNckM3bUdrbVRlaTBBdEpXSGdrNFdwVHZsU2Z4TzVnQTVhbnJabEY0Uy9BalZRYnM4RkwK",
+      "endpoints": [
+        "https://github.com/MR-MOKHTAR/WordFlow-tauri/releases/latest/download/latest.json"
+      ],
+      "requireSignedVersion": true
     }
   }
 }

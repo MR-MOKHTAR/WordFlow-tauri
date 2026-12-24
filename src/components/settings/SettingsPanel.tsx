@@ -6,6 +6,7 @@ import { useAppearance, type PageWidth } from "../../stores/appearance";
 import { usePanels } from "../../stores/panels";
 import useFont from "../contexts/FontModal/useFont";
 import { SUPPORTED_LANGUAGES } from "../i18next/i18n";
+import UpdateSettings from "../updater/UpdateSettings";
 import ButtonWithIcon from "../ui/Buttons/ButtonWithIcon";
 import Popover from "../ui/Popover";
 import { FONTS, MAX_FONT_SIZE, MIN_FONT_SIZE } from "./fonts";
@@ -138,6 +139,10 @@ export default function SettingsPanel() {
               label: t(`language.${value}`),
             }))}
           />
+        </SettingsSection>
+
+        <SettingsSection title={t("update.title")}>
+          <UpdateSettings />
         </SettingsSection>
       </div>
     </Popover>
