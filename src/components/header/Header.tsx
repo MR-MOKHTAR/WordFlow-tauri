@@ -4,7 +4,6 @@ import SaveButton from "./SaveButton";
 import CreatePDF from "./Exports/PDF";
 import FontSetting from "../Fonts/FontSetting";
 import ThemeBtn from "./ThemeBtn";
-import AISettingsBtn from "./AISettingsBtn";
 import LanguageBtn from "./LanguageBtn";
 
 export default function Header() {
@@ -16,7 +15,6 @@ export default function Header() {
         <ThemeBtn />
         <LanguageBtn />
         <FontSetting />
-        <AISettingsBtn />
         <CreatePDF />
         <SaveButton />
         <AddNewCell />

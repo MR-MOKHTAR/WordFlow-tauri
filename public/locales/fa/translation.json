@@ -11,8 +11,6 @@
     "theme": "تغییر پوسته",
     "language": "زبان",
     "fontSettings": "تنظیمات فونت",
-    "aiSettings": "تنظیمات هوش مصنوعی",
-    "aiAssistant": "دستیار هوش مصنوعی",
     "exportPdf": "خروجی PDF",
     "save": "ذخیره",
     "saveTooltip": "ذخیره (Ctrl+S)"
@@ -26,9 +24,7 @@
     "titlePlaceholder": "عنوان سلول…",
     "number": "سلول {{index}}",
     "words": "کلمات",
-    "characters": "حروف",
-    "generateTitle": "ساخت عنوان با هوش مصنوعی",
-    "emptyForTitle": "متنی برای ساخت عنوان وجود ندارد."
+    "characters": "حروف"
   },
   "delete": {
     "message": "با حذف {{title}}، امکان بازیابی آن وجود نخواهد داشت.",
@@ -67,32 +63,6 @@
     "h2": "تیتر ۲",
     "h3": "تیتر ۳",
     "h4": "تیتر ۴"
-  },
-  "ai": {
-    "settings": "تنظیمات هوش مصنوعی",
-    "provider": "ارائه‌دهنده",
-    "model": "مدل",
-    "getApiKey": "دریافت کلید API ↗",
-    "save": "ذخیره تنظیمات",
-    "saved": "✓ ذخیره شد!",
-    "info": "کلیدهای API فقط به‌صورت محلی روی دستگاه شما ذخیره می‌شوند",
-    "closePanel": "بستن پنل هوش مصنوعی",
-    "processing": "در حال پردازش…",
-    "emptyCell": "سلول خالی است. ابتدا چیزی بنویسید.",
-    "result": "نتیجه",
-    "replace": "جایگزین کن",
-    "append": "اضافه کن",
-    "tryAgain": "دوباره امتحان",
-    "actions": {
-      "continue": "ادامه بده",
-      "rephrase": "بازنویسی",
-      "summarize": "خلاصه‌سازی",
-      "expand": "گسترش",
-      "shorten": "کوتاه‌سازی",
-      "fix_grammar": "ویرایش نگارشی",
-      "translate_en": "ترجمه به انگلیسی",
-      "translate_fa": "ترجمه به فارسی"
-    }
   },
   "welcome": {
     "title": "به WordFlow خوش آمدید",

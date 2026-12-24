@@ -102,7 +102,6 @@ export default function TipTap() {
             index={index}
             cellId={cell.id}
             initialTitle={cell.title || ""}
-            cellContent={cell.content}
             onTitleUpdate={onTitleUpdate}
           />
           <MemoizedCellWrapper

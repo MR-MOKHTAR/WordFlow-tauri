@@ -11,8 +11,6 @@
     "theme": "Toggle theme",
     "language": "Language",
     "fontSettings": "Font settings",
-    "aiSettings": "AI settings",
-    "aiAssistant": "AI Assistant",
     "exportPdf": "Export PDF",
     "save": "Save",
     "saveTooltip": "Save (Ctrl+S)"
@@ -26,9 +24,7 @@
     "titlePlaceholder": "Cell title…",
     "number": "Cell {{index}}",
     "words": "Words",
-    "characters": "Characters",
-    "generateTitle": "Generate title with AI",
-    "emptyForTitle": "There is no text to generate a title from."
+    "characters": "Characters"
   },
   "delete": {
     "message": "Deleting {{title}} cannot be undone.",
@@ -67,32 +63,6 @@
     "h2": "Heading 2",
     "h3": "Heading 3",
     "h4": "Heading 4"
-  },
-  "ai": {
-    "settings": "AI Settings",
-    "provider": "Provider",
-    "model": "Model",
-    "getApiKey": "Get API Key ↗",
-    "save": "Save Settings",
-    "saved": "✓ Saved!",
-    "info": "API keys are stored locally on your device only",
-    "closePanel": "Close AI panel",
-    "processing": "Processing…",
-    "emptyCell": "The cell is empty. Write something first.",
-    "result": "Result",
-    "replace": "Replace",
-    "append": "Append",
-    "tryAgain": "Try again",
-    "actions": {
-      "continue": "Continue",
-      "rephrase": "Rephrase",
-      "summarize": "Summarize",
-      "expand": "Expand",
-      "shorten": "Shorten",
-      "fix_grammar": "Fix Grammar",
-      "translate_en": "Translate → EN",
-      "translate_fa": "Translate → FA"
-    }
   },
   "welcome": {
     "title": "Welcome to WordFlow",
