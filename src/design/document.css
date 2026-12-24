@@ -39,11 +39,21 @@
    from the toolbar is an inline style and still wins. */
 html[dir="ltr"] .tiptap-editor {
   direction: ltr;
-  text-align: left;
 }
 html[dir="rtl"] .tiptap-editor {
   direction: rtl;
-  text-align: right;
+}
+/* "start", so that a paragraph with a direction of its own begins on its side. */
+.tiptap-editor {
+  text-align: start;
+}
+
+/* The numbers stand on the side where the text of a list begins. */
+.tiptap-editor :is(ol, ul):has(> li > p[dir="rtl"]) {
+  direction: rtl;
+}
+.tiptap-editor :is(ol, ul):has(> li > p[dir="ltr"]) {
+  direction: ltr;
 }
 
 .tiptap-editor .order-list {
@@ -88,9 +98,157 @@ html[lang="ar"] .tiptap-editor .order-list {
   font-weight: 700;
 }
 
-/* Highlights are light tints, so their text stays dark in dark mode too. */
+/* The text of a highlight has a colour that suits its background. */
 .tiptap-editor mark {
-  color: #1f2023;
   border-radius: 2px;
   padding-inline: 0.1em;
+}
+
+/* Dark text colours of Word files get a lighter tone on the dark surface, but
+   not on a background that has its own colour. */
+.dark .tiptap-editor [style*="--in-dark"]:not(mark *, [data-fill] *) {
+  color: var(--in-dark) !important;
+}
+
+.tiptap-editor a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Numbering of Word files that HTML has no name for. */
+@counter-style document-alef-ba {
+  system: alphabetic;
+  symbols: "أ" "ب" "ت" "ث" "ج" "ح" "خ" "د" "ذ" "ر" "ز" "س" "ش" "ص" "ض" "ط" "ظ"
+    "ع" "غ" "ف" "ق" "ك" "ل" "م" "ن" "ه" "و" "ي";
+}
+@counter-style document-abjad {
+  system: alphabetic;
+  symbols: "أ" "ب" "ج" "د" "ه" "و" "ز" "ح" "ط" "ي" "ك" "ل" "م" "ن" "س" "ع" "ف"
+    "ص" "ق" "ر" "ش" "ت" "ث" "خ" "ذ" "ض" "ظ" "غ";
+}
+html .tiptap-editor .order-list[data-format="arabicAlpha"] {
+  list-style: document-alef-ba;
+}
+html .tiptap-editor .order-list[data-format="arabicAbjad"] {
+  list-style: document-abjad;
+}
+html .tiptap-editor .order-list[data-format="lowerLetter"],
+html .tiptap-editor .order-list[type="a"] {
+  list-style: lower-alpha;
+}
+html .tiptap-editor .order-list[data-format="upperLetter"],
+html .tiptap-editor .order-list[type="A"] {
+  list-style: upper-alpha;
+}
+html .tiptap-editor .order-list[data-format="lowerRoman"],
+html .tiptap-editor .order-list[type="i"] {
+  list-style: lower-roman;
+}
+html .tiptap-editor .order-list[data-format="upperRoman"],
+html .tiptap-editor .order-list[type="I"] {
+  list-style: upper-roman;
+}
+html .tiptap-editor .order-list[data-format="none"] {
+  list-style: none;
+}
+
+/* Number of a heading, as Word counts it. */
+.tiptap-editor :is(h1, h2, h3, h4, h5, h6)[data-label]::before {
+  content: attr(data-label) " ";
+}
+
+.tiptap-editor .tableWrapper {
+  margin-block: 0.4em 0.8em;
+  overflow-x: auto;
+}
+.tiptap-editor table {
+  /* Column widths of a Word file are an inline style and win. */
+  width: 100%;
+  max-width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.tiptap-editor :is(td, th) {
+  position: relative;
+  min-width: 2em;
+  padding: 0.15em 0.5em;
+  border: 1px solid var(--line-strong);
+  vertical-align: top;
+}
+.tiptap-editor th {
+  background: var(--chrome);
+  font-weight: 700;
+}
+.tiptap-editor :is(td, th) p {
+  padding-bottom: 0;
+}
+.tiptap-editor .selectedCell::after {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.tiptap-editor img {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+  vertical-align: bottom;
+}
+.tiptap-editor
+  :is(img, [data-word-inline], [data-word-block], [data-page-break]).ProseMirror-selectednode {
+  outline: 2px solid var(--accent-text);
+}
+
+/* Parts of a Word file that can be moved and deleted, but not edited here. */
+.tiptap-editor [data-word-inline] {
+  border-radius: 3px;
+  background: var(--hover);
+  cursor: default;
+}
+.tiptap-editor [data-kind="footnote"],
+.tiptap-editor [data-kind="endnote"] {
+  padding-inline: 0.15em;
+  vertical-align: super;
+  font-size: 0.7em;
+}
+.tiptap-editor [data-kind="comment"] {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline: 0.15em;
+  border-radius: 0.15em 0.15em 0.15em 0;
+  background: var(--accent);
+  vertical-align: super;
+}
+.tiptap-editor [data-kind="deleted"] {
+  color: var(--danger);
+  text-decoration: line-through;
+}
+.tiptap-editor [data-word-block] {
+  margin-block: 0.5em;
+  padding: 0.5em 1em;
+  border-radius: var(--radius-control);
+  background: var(--hover);
+  line-height: 1.8;
+  cursor: default;
+}
+/* The editor collapses line breaks in parts that can't be edited. */
+.ProseMirror.tiptap-editor [data-word-block] {
+  white-space: pre-wrap;
+}
+
+.tiptap-editor [data-page-break] {
+  display: block;
+  height: 0;
+  margin-block: 0.8em;
+  border-top: 1px dashed var(--ink-faint);
+}
+
+.tiptap-editor hr {
+  margin-block: 1em;
+  border: 0;
+  border-top: 1px solid var(--line-strong);
 }

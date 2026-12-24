@@ -1,14 +1,21 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { LuFilePlus2, LuSearch, LuSettings } from "react-icons/lu";
+import {
+  LuFilePlus2,
+  LuFolderOpen,
+  LuSearch,
+  LuSettings,
+} from "react-icons/lu";
 import { usePanels } from "../../stores/panels";
 import useNewFile from "../contexts/newfile/useNewFile";
 import { focusNoteSearch } from "../Hooks/useShortcuts";
+import useOpenWord from "../word/useOpenWord";
 
 /** Shown while no note is open. */
 export default function WelcomeScreen() {
   const { t } = useTranslation();
   const { setOpenNewFileModal } = useNewFile();
+  const openWord = useOpenWord();
   const setSettingsOpen = usePanels((s) => s.setSettingsOpen);
 
   return (
@@ -23,6 +30,12 @@ export default function WelcomeScreen() {
           label={t("welcome.newNote")}
           shortcut="Ctrl+N"
           onClick={() => setOpenNewFileModal(true)}
+        />
+        <Action
+          icon={<LuFolderOpen size={16} />}
+          label={t("word.open")}
+          shortcut="Ctrl+O"
+          onClick={openWord}
         />
         <Action
           icon={<LuSearch size={16} />}

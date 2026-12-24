@@ -5,9 +5,9 @@ import { useCellsContext } from "../contexts/cell/useCellsContext";
 import useSaveFile from "../SaveFile/useSaveFile";
 import React, { useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import useExportPDF from "../contexts/ExportPDFModal/useExportPDF";
-import ExportPDFModal from "../contexts/ExportPDFModal/ExportPDFModal";
+import PdfModal from "../word/PdfModal";
 import NewFileModal from "./NewFileModal";
+import QuestionModal from "./QuestionModal";
 import useNewFile from "../contexts/newfile/useNewFile";
 import useFilesContext from "../contexts/FilesContext/useFilesContext";
 
@@ -43,7 +43,6 @@ function ShowModals() {
     [activeFile, cells, saveFile, setCells],
   );
 
-  const { openExportModal } = useExportPDF();
   return (
     <div>
       {openDeleteFileModal && (
@@ -65,8 +64,9 @@ function ShowModals() {
           }}
         />
       )}
-      {openExportModal && <ExportPDFModal />}
       {openNewFileModal && <NewFileModal />}
+      <PdfModal />
+      <QuestionModal />
     </div>
   );
 }

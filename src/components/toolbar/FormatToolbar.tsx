@@ -19,6 +19,8 @@ import { isRTL } from "../i18next/i18n";
 import AlignMenu from "./AlignMenu";
 import BlockStyleMenu from "./BlockStyleMenu";
 import { HighlightMenu, TextColorMenu } from "./ColorMenus";
+import InsertMenu from "./InsertMenu";
+import TableMenu from "./TableMenu";
 import ToolButton from "./ToolButton";
 
 /** Reads what the toolbar shows from the editor; `null` while there is none. */
@@ -34,6 +36,7 @@ function readState({ editor }: { editor: Editor | null }) {
     strike: editor.isActive("strike"),
     bulletList: editor.isActive("bulletList"),
     orderedList: editor.isActive("orderedList"),
+    inTable: editor.isActive("table"),
     // A tool shows up only when the editor supports its mark.
     hasUnderline: !!marks.underline,
     hasStrike: !!marks.strike,
@@ -150,6 +153,8 @@ function Tools({ editor }: { editor: Editor | null }) {
         disabled={off}
         onClick={run((c) => c.toggleOrderedList())}
       />
+      {editor && <InsertMenu editor={editor} />}
+      {editor && state?.inTable && <TableMenu editor={editor} />}
     </div>
   );
 }
