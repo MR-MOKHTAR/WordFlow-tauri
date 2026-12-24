@@ -25,6 +25,8 @@ type PopoverProps = {
   placement?: Placement;
   label: string;
   className?: string;
+  /** Gets the focus when the panel closes. Defaults to the trigger. */
+  returnFocusTo?: HTMLElement | null;
 };
 
 /** Small panel that opens next to a button: menus, colour pickers, settings. */
@@ -36,6 +38,7 @@ export default function Popover({
   placement = "bottom-start",
   label,
   className,
+  returnFocusTo,
 }: PopoverProps) {
   const [innerOpen, setInnerOpen] = useState(false);
   const open = controlledOpen ?? innerOpen;
@@ -73,7 +76,11 @@ export default function Popover({
       )}
       {open && (
         <FloatingPortal>
-          <FloatingFocusManager context={context} modal={false}>
+          <FloatingFocusManager
+            context={context}
+            modal={false}
+            returnFocus={returnFocusTo ? { current: returnFocusTo } : true}
+          >
             <div
               ref={refs.setFloating}
               style={floatingStyles}

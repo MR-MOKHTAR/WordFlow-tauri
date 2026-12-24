@@ -3,6 +3,7 @@ import { useEditorState, type Editor } from "@tiptap/react";
 import { LuChevronDown } from "react-icons/lu";
 import MenuRow from "../ui/MenuRow";
 import Popover from "../ui/Popover";
+import { focusedChain } from "./focusedChain";
 
 const LEVELS = [0, 1, 2, 3, 4] as const;
 type Level = (typeof LEVELS)[number];
@@ -37,15 +38,17 @@ export default function BlockStyleMenu({ editor }: { editor: Editor | null }) {
     }) ?? 0;
 
   const apply = (next: Level) => {
-    const chain = editor?.chain().focus();
-    if (next === 0) chain?.setParagraph().run();
-    else chain?.setHeading({ level: next }).run();
+    if (!editor) return;
+    const chain = focusedChain(editor);
+    if (next === 0) chain.setParagraph().run();
+    else chain.setHeading({ level: next }).run();
   };
 
   return (
     <Popover
       label={t("heading.tooltip")}
       className="min-w-44"
+      returnFocusTo={editor?.view.dom}
       trigger={
         <button
           type="button"

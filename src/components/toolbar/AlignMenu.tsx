@@ -9,6 +9,7 @@ import {
 import { isRTL } from "../i18next/i18n";
 import ButtonWithIcon from "../ui/Buttons/ButtonWithIcon";
 import Popover from "../ui/Popover";
+import { focusedChain } from "./focusedChain";
 
 const ALIGNMENTS = [
   { value: "right", Icon: LuAlignRight },
@@ -37,6 +38,7 @@ export default function AlignMenu({ editor }: { editor: Editor | null }) {
     <Popover
       label={t("align.tooltip")}
       className="flex gap-0.5"
+      returnFocusTo={editor?.view.dom}
       trigger={
         <ButtonWithIcon
           btnSize="sm"
@@ -56,7 +58,7 @@ export default function AlignMenu({ editor }: { editor: Editor | null }) {
             icon={<Icon size={17} />}
             onClick={() => {
               close();
-              editor?.chain().focus().setTextAlign(value).run();
+              if (editor) focusedChain(editor).setTextAlign(value).run();
             }}
           />
         ))

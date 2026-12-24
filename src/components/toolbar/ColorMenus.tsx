@@ -11,8 +11,10 @@ import {
 import ButtonWithIcon from "../ui/Buttons/ButtonWithIcon";
 import MenuRow from "../ui/MenuRow";
 import Popover from "../ui/Popover";
+import { focusedChain } from "./focusedChain";
 
 type ColorMenuProps = {
+  editor: Editor;
   label: string;
   clearLabel: string;
   icon: ReactNode;
@@ -22,6 +24,7 @@ type ColorMenuProps = {
 };
 
 function ColorMenu({
+  editor,
   label,
   clearLabel,
   icon,
@@ -33,6 +36,7 @@ function ColorMenu({
   return (
     <Popover
       label={label}
+      returnFocusTo={editor.view.dom}
       trigger={<ButtonWithIcon btnSize="sm" label={label} icon={icon} />}
     >
       {(close) => (
@@ -83,13 +87,14 @@ export function TextColorMenu({ editor }: { editor: Editor }) {
   });
   return (
     <ColorMenu
+      editor={editor}
       label={t("toolbar.textColor")}
       clearLabel={t("toolbar.clearColor")}
       icon={<LuBaseline size={16} />}
       colors={TEXT_COLORS}
       current={current}
       onPick={(color) =>
-        editor.chain().focus().setMark("textStyle", { color }).run()
+        focusedChain(editor).setMark("textStyle", { color }).run()
       }
     />
   );
@@ -106,13 +111,14 @@ export function HighlightMenu({ editor }: { editor: Editor }) {
   });
   return (
     <ColorMenu
+      editor={editor}
       label={t("toolbar.highlight")}
       clearLabel={t("toolbar.clearHighlight")}
       icon={<LuHighlighter size={16} />}
       colors={HIGHLIGHT_COLORS}
       current={current}
       onPick={(color) => {
-        const chain = editor.chain().focus();
+        const chain = focusedChain(editor);
         if (color) chain.setMark("highlight", { color }).run();
         else chain.unsetMark("highlight").run();
       }}
