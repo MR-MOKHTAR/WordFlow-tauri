@@ -24,8 +24,8 @@ function NewFileProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      setFileName(name);
-      await openFileWithFetch(name);
+      if (await openFileWithFetch(name)) setFileName(name);
+      else alert(i18n.t("toast.loadFailed", { name }));
       setOpenNewFileModal(false);
     },
     [setFileName, openFileWithFetch]

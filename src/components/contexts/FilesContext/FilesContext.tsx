@@ -13,11 +13,35 @@ function FilesProvider({ children }: { children: React.ReactNode }) {
     filesRef.current = files;
   }, [files]);
 
+  const activeFileRef = useRef(activeFile);
+
+  useEffect(() => {
+    activeFileRef.current = activeFile;
+  }, [activeFile]);
+
   const cleanupTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>(
     {}
   );
 
-  const openFile = useCallback((name: string, cells: CellType[] = []) => {
+  // Lists notes in the sidebar without opening them or reading their cells.
+  const registerFiles = useCallback((names: string[]) => {
+    setFiles((prev) => {
+      const next = { ...prev };
+      for (const name of names) {
+        next[name] ??= {
+          name,
+          cells: [],
+          isDirty: false,
+          hasLoadedOnce: false,
+          isLoaded: false,
+          lastOpened: 0,
+        };
+      }
+      return next;
+    });
+  }, []);
+
+  const openFile = useCallback((name: string, cells: CellType[]) => {
     if (cleanupTimers.current[name]) {
       clearTimeout(cleanupTimers.current[name]);
       delete cleanupTimers.current[name];
@@ -29,9 +53,10 @@ function FilesProvider({ children }: { children: React.ReactNode }) {
         ...prev,
         [name]: {
           name,
-          cells: existing?.cells.length ? existing.cells : cells,
+          cells: existing?.isLoaded ? existing.cells : cells,
           isDirty: existing?.isDirty ?? false,
           hasLoadedOnce: true,
+          isLoaded: true,
           lastOpened: Date.now(),
         },
       };
@@ -44,43 +69,43 @@ function FilesProvider({ children }: { children: React.ReactNode }) {
     async (name: string) => {
       const existing = filesRef.current[name];
 
-      if (existing && existing.cells.length > 0) {
-        openFile(name);
-        return;
+      if (existing?.isLoaded) {
+        openFile(name, existing.cells);
+        return true;
       }
 
       const res = await loadCells(name);
-      const cells: CellType[] =
-        res?.data && res.data.length > 0
-          ? res.data
-          : [{ id: crypto.randomUUID(), content: "", isOpen: false }];
+      // An unreadable note must not look like an empty one: saving that would erase it.
+      if (!res.success) return false;
 
-      openFile(name, cells);
+      openFile(
+        name,
+        res.data.length > 0
+          ? res.data
+          : [{ id: crypto.randomUUID(), content: "", isOpen: false }]
+      );
+      return true;
     },
     [openFile]
   );
 
   const closeFile = useCallback(
-    (name: string, saveFile: (fileName: string) => void) => {
-      setActiveFile((prev) => (prev === name ? null : prev));
-
+    async (name: string, saveFile: (fileName: string) => Promise<boolean>) => {
       const file = filesRef.current[name];
       if (!file) return;
 
-      if (file.isDirty) {
-        saveFile(name);
-      }
+      // Keep the text in memory when it couldn't be written.
+      if (file.isDirty && !(await saveFile(name))) return;
 
+      clearTimeout(cleanupTimers.current[name]);
       cleanupTimers.current[name] = setTimeout(() => {
-        setFiles((prev) => {
-          const copy = { ...prev };
-          if (copy[name]) {
-            copy[name] = { ...copy[name], cells: [], isDirty: false };
-            console.log(`دیتای فایل ${name} از حافظه پاک شد`);
-          }
-          return copy;
-        });
         delete cleanupTimers.current[name];
+        if (activeFileRef.current === name) return;
+        setFiles((prev) => {
+          const current = prev[name];
+          if (!current || current.isDirty) return prev;
+          return { ...prev, [name]: { ...current, cells: [], isLoaded: false } };
+        });
       }, 2000);
     },
     []
@@ -110,11 +135,8 @@ function FilesProvider({ children }: { children: React.ReactNode }) {
   const updateFileMeta: FilesContextType["updateFileMeta"] = useCallback(
     (fileName, meta) => {
       setFiles((prev) => {
-        const prevFile = prev[fileName] || {
-          cells: [],
-          isDirty: false,
-          hasLoadedOnce: false,
-        };
+        const prevFile = prev[fileName];
+        if (!prevFile) return prev;
         return {
           ...prev,
           [fileName]: { ...prevFile, ...meta },
@@ -157,7 +179,7 @@ function FilesProvider({ children }: { children: React.ReactNode }) {
     () => ({
       files,
       activeFile,
-      openFile,
+      registerFiles,
       openFileWithFetch,
       closeFile,
       setActiveFile,
@@ -169,7 +191,7 @@ function FilesProvider({ children }: { children: React.ReactNode }) {
     [
       files,
       activeFile,
-      openFile,
+      registerFiles,
       openFileWithFetch,
       closeFile,
       setActiveFile,

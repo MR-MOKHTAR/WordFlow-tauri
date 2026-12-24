@@ -10,17 +10,20 @@ import useSaveFile from "./components/SaveFile/useSaveFile";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useTranslation } from "react-i18next";
 import useSyncHtmlDir from "./components/Hooks/useSyncHtmlDir";
+import useToast from "./components/contexts/toast/useToast";
 
 function App() {
   const { fileName } = useFileName();
   const saveFile = useSaveFile({ mode: "instant" });
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { setToast, setIsShowToast } = useToast();
   useSyncHtmlDir();
 
   const isLatin = (i18n.language || "fa").split("-")[0] === "en";
 
   useEffect(() => {
     let isClosing = false;
+    let hasWarned = false;
     const appWindow = getCurrentWindow();
     const unlisten = appWindow.onCloseRequested(async (event) => {
       if (isClosing) return; // Allow close to proceed
@@ -28,7 +31,19 @@ function App() {
       if (fileName) {
         event.preventDefault(); // Pause closing to save
         isClosing = true;
-        await saveFile(fileName);
+        const saved = await saveFile(fileName);
+        if (!saved && !hasWarned) {
+          // Stay open once so the text can be copied; a second attempt closes.
+          isClosing = false;
+          hasWarned = true;
+          setToast({
+            type: "error",
+            message: t("toast.closeUnsaved"),
+            duration: 10000,
+          });
+          setIsShowToast(true);
+          return;
+        }
         await appWindow.close(); // Re-trigger close
       }
     });
@@ -36,7 +51,7 @@ function App() {
     return () => {
       unlisten.then((f) => f());
     };
-  }, [fileName, saveFile]);
+  }, [fileName, saveFile, setToast, setIsShowToast, t]);
 
   // useEffect(() => {
   //   (async function setupShortcuts() {

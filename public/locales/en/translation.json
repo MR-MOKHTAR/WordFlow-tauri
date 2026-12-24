@@ -82,7 +82,10 @@
     "fileDeleted": "File {{name}} deleted successfully.",
     "fileExists": "A file with this name already exists!",
     "fileCreateError": "Failed to create file",
-    "fileRenamed": "File renamed to {{name}}."
+    "fileRenamed": "File renamed to {{name}}.",
+    "loadFailed": "Could not open {{name}}. Please try again.",
+    "saveFailed": "Not saved! Your text is still on screen; press Ctrl+S again.",
+    "closeUnsaved": "Not saved! Copy your text first; closing again discards the unsaved changes."
   },
   "contextMenu": {
     "rename": "Rename",
