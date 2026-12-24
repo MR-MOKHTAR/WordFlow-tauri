@@ -55,7 +55,7 @@ export default function Header() {
 
       <div
         data-tauri-drag-region
-        className="h-full min-w-0 flex-1 truncate px-3 text-center text-[13px] leading-(--bar-height) font-medium"
+        className="h-full min-w-0 flex-1 truncate px-3 text-center max-lg:px-1 text-[13px] leading-(--bar-height) font-medium"
       >
         {noteName}
       </div>

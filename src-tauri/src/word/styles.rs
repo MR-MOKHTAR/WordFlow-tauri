@@ -6,6 +6,9 @@ use super::model::{Align, Look, Marks, Vert};
 use super::package::Package;
 use super::xml::Element;
 
+/// The size of text in Word when a file names none, in half points.
+pub const DEFAULT_SIZE: u32 = 20;
+
 #[derive(Debug, Default)]
 pub struct Styles {
     styles: HashMap<String, Style>,
@@ -138,6 +141,16 @@ impl Styles {
             .find_map(|style| style.name.strip_prefix("heading ")?.trim().parse().ok())
             .filter(|level| (1..=9).contains(level))
             .unwrap_or(0)
+    }
+
+    /// The look of body text, and then of each of the first six heading levels.
+    /// `None` for levels that the file has no style for.
+    pub fn base_looks(&self, complex: bool) -> Vec<Option<Look>> {
+        let heading = |level| {
+            let style = self.id_by_name("paragraph", &format!("heading {level}"))?;
+            Some(self.look(None, Some(style), complex))
+        };
+        [Some(self.look(None, None, complex))].into_iter().chain((1..=6).map(heading)).collect()
     }
 
     /// The table properties of a table style, nearest style first.
@@ -478,4 +491,13 @@ pub fn is_rtl_char(c: char) -> bool {
 pub fn is_complex(properties: Option<&Element>, text: &str) -> bool {
     properties.is_some_and(|el| flag(el, "w:rtl").unwrap_or(false) || flag(el, "w:cs").unwrap_or(false))
         || text.chars().any(is_rtl_char)
+}
+
+/// The name that a font of the app has where it is installed.
+pub fn installed_name(font: &str) -> &str {
+    match font {
+        "Vazir" => "Vazirmatn",
+        "Amiri fa" => "Amiri",
+        other => other,
+    }
 }

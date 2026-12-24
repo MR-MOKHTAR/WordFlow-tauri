@@ -54,10 +54,10 @@ export default function BlockStyleMenu({ editor }: { editor: Editor | null }) {
           type="button"
           disabled={!editor}
           aria-label={t("heading.tooltip")}
-          className="flex h-(--control-size) w-28 shrink-0 max-lg:w-22 items-center justify-between gap-1 rounded-control px-2 text-[13px] text-(--control-ink) transition-colors duration-100 hover:bg-(--control-hover) disabled:pointer-events-none disabled:opacity-40"
+          className="flex h-(--control-size) w-28 shrink-0 max-lg:w-20 max-lg:px-1 items-center justify-between gap-1 rounded-control px-2 text-[13px] text-(--control-ink) transition-colors duration-100 hover:bg-(--control-hover) disabled:pointer-events-none disabled:opacity-40"
         >
           <span className="truncate">{t(labelKeys[level])}</span>
-          <LuChevronDown size={14} className="shrink-0" />
+          <LuChevronDown size={14} className="shrink-0 max-lg:hidden" />
         </button>
       }
     >

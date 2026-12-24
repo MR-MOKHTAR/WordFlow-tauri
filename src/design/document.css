@@ -81,21 +81,34 @@ html[lang="ar"] .tiptap-editor .order-list {
 .tiptap-editor > :first-child {
   margin-top: 0;
 }
+/* A Word file brings its own fonts for headings. */
 .tiptap-editor h1 {
-  font-size: 1.8em;
+  font-family: var(--h1-font, inherit);
+  font-size: var(--h1-size, 1.8em);
   font-weight: 700;
 }
 .tiptap-editor h2 {
-  font-size: 1.45em;
+  font-family: var(--h2-font, inherit);
+  font-size: var(--h2-size, 1.45em);
   font-weight: 700;
 }
 .tiptap-editor h3 {
-  font-size: 1.2em;
+  font-family: var(--h3-font, inherit);
+  font-size: var(--h3-size, 1.2em);
   font-weight: 700;
 }
 .tiptap-editor h4 {
-  font-size: 1.05em;
+  font-family: var(--h4-font, inherit);
+  font-size: var(--h4-size, 1.05em);
   font-weight: 700;
+}
+.tiptap-editor h5 {
+  font-family: var(--h5-font, inherit);
+  font-size: var(--h5-size, 1em);
+}
+.tiptap-editor h6 {
+  font-family: var(--h6-font, inherit);
+  font-size: var(--h6-size, 1em);
 }
 
 /* The text of a highlight has a colour that suits its background. */

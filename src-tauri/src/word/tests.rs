@@ -276,6 +276,35 @@ fn a_note_becomes_a_new_word_file() {
 }
 
 #[test]
+fn a_font_for_part_of_the_text_reaches_the_file() {
+    let look = template::Look { font: "Shabnam", size: 24, rtl: true, language: "fa-IR" };
+    let empty = WordDoc::read("new", template::package(&look).unwrap()).unwrap();
+    let marks = json!([{ "type": "textStyle", "attrs": { "fontFamily": "Vazir", "fontSize": "18.5pt" } }]);
+    let content = json!({ "type": "doc", "content": [{ "type": "paragraph", "content": [
+        { "type": "text", "text": "متن " },
+        { "type": "text", "text": "بزرگ", "marks": marks },
+    ]}]});
+    let xml = main_part(&save(&empty, &content)).to_xml();
+    let run = &xml[xml.find("<w:rFonts").unwrap()..xml.find("بزرگ").unwrap()];
+    // Persian text takes the font and size that are meant for complex scripts.
+    for part in ["w:cs=\"Vazirmatn\"", "<w:sz w:val=\"37\"/>", "<w:szCs w:val=\"37\"/>"] {
+        assert!(run.contains(part), "{part} is missing in {run}");
+    }
+    assert!(!xml[..xml.find("متن").unwrap()].contains("w:rFonts"));
+}
+
+#[test]
+fn knows_the_fonts_of_text_without_formatting() {
+    let look = template::Look { font: "Shabnam", size: 26, rtl: true, language: "fa-IR" };
+    let doc = WordDoc::read("new", template::package(&look).unwrap()).unwrap();
+    let looks = doc.styles.base_looks(true);
+    assert_eq!(looks.len(), 7);
+    let body = looks[0].as_ref().unwrap();
+    assert_eq!((body.font.as_deref(), body.size), (Some("Shabnam"), Some(26)));
+    assert!(looks[1].as_ref().unwrap().size > Some(26));
+}
+
+#[test]
 fn other_files_are_refused() {
     assert!(WordDoc::read("k", b"plain text".to_vec()).is_err());
     let odt = package::build(&[("content.xml", "<a/>".into())]).unwrap();

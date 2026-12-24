@@ -18,8 +18,10 @@ use tauri::http::{Request, Response, StatusCode, header};
 use tauri::{AppHandle, Manager, State};
 
 use crate::pdf::{self, Fonts};
-use crate::word::model::Codec;
-use crate::word::{self, WordDoc, template};
+use crate::word::model::{Codec, Look};
+use crate::word::numbering::Digits;
+use crate::word::styles::DEFAULT_SIZE;
+use crate::word::{self, WordDoc, styles, template};
 
 /// The key of documents that did not come from a Word file.
 const NEW: &str = "new";
@@ -50,9 +52,16 @@ fn io(error: impl ToString) -> Failure {
     Failure::Io(error.to_string())
 }
 
-/// Loaded with the first PDF, because looking through the system takes time.
+/// Loaded when they are first needed, because looking through the system takes
+/// time.
 #[derive(Default)]
 pub struct PdfFonts(OnceLock<Fonts>);
+
+impl PdfFonts {
+    fn load(&self, app: &AppHandle) -> &Fonts {
+        self.0.get_or_init(|| Fonts::load(|name| font_file(app, name)))
+    }
+}
 
 /// The settings of the editor, which a new document takes over.
 #[derive(Deserialize)]
@@ -144,13 +153,40 @@ pub async fn export_pdf(app: AppHandle, request: PdfRequest) -> Outcome<()> {
         let blocks = Codec { key: &doc.key }.doc_from_json(&request.content);
         doc.digits = word::digits_of(&blocks);
         let state: State<PdfFonts> = app.state();
-        let fonts = state.0.get_or_init(|| Fonts::load(|name| font_file(&app, name)));
+        let fonts = state.load(&app);
         let options = pdf::Options { title: request.title, page_numbers: request.key.is_none() };
         let media = |name: &str| read_media(&app, name);
         let bytes = pdf::render(&doc, &blocks, &options, fonts, &media).map_err(Failure::Pdf)?;
         write_file(&request.path, &bytes)
     })
     .await
+}
+
+/// What a Word file gives to text that has no formatting of its own.
+#[derive(Serialize)]
+pub struct BaseFont {
+    font: Option<String>,
+    /// In points.
+    size: f32,
+}
+
+/// The fonts of body text and of the heading levels 1 to 6 in an opened file.
+#[tauri::command]
+pub async fn word_fonts(app: AppHandle, key: String) -> Outcome<Vec<Option<BaseFont>>> {
+    blocking(move || {
+        let bytes = fs::read(source_file(&app, &key)?).map_err(|_| Failure::SourceMissing)?;
+        let doc = WordDoc::read(&key, bytes).map_err(Failure::NotWord)?;
+        let base = |look: Look| BaseFont { font: look.font, size: look.size.unwrap_or(DEFAULT_SIZE) as f32 / 2.0 };
+        let looks = doc.styles.base_looks(doc.digits != Digits::Latin);
+        Ok(looks.into_iter().map(|look| look.map(base)).collect())
+    })
+    .await
+}
+
+/// The font families that are installed on this computer.
+#[tauri::command]
+pub async fn system_fonts(app: AppHandle) -> Outcome<Vec<String>> {
+    blocking(move || Ok(app.state::<PdfFonts>().load(&app).installed())).await
 }
 
 /// When a file was last changed, or `None` if it is gone.
@@ -225,14 +261,8 @@ fn document(app: &AppHandle, key: Option<&str>, look: &NoteLook) -> Outcome<Word
         let bytes = fs::read(source_file(app, key)?).map_err(|_| Failure::SourceMissing)?;
         return WordDoc::read(key, bytes).map_err(Failure::NotWord);
     }
-    // The names that these fonts have when they are installed.
-    let font = match look.font.as_str() {
-        "Vazir" => "Vazirmatn",
-        "Amiri fa" => "Amiri",
-        other => other,
-    };
     let empty = template::package(&template::Look {
-        font,
+        font: styles::installed_name(&look.font),
         size: (look.size * 1.5).round().max(2.0) as u32,
         rtl: look.rtl(),
         language: if look.language == "ar" { "ar-SA" } else { "fa-IR" },

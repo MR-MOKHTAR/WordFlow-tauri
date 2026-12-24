@@ -119,6 +119,17 @@ mod tests {
     }
 
     #[test]
+    fn knows_the_fonts_of_the_app_from_installed_ones() {
+        let fonts = fonts();
+        let installed = fonts.installed();
+        for own in ["Vazir", "Vazirmatn", "Samim FD"] {
+            assert!(fonts.has(own), "{own}");
+            assert!(!installed.iter().any(|name| name == own), "{own}");
+        }
+        assert_eq!(fonts.families("Samim").first(), Some(&"Samim FD"));
+    }
+
+    #[test]
     fn a_word_file_becomes_a_pdf() {
         let bytes = include_bytes!("../../tests/fixtures/sample.docx").to_vec();
         let doc = WordDoc::read("k1", bytes).unwrap();

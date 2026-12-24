@@ -17,7 +17,7 @@ import { SUPPORTED_LANGUAGES } from "../i18next/i18n";
 import UpdateSettings from "../updater/UpdateSettings";
 import ButtonWithIcon from "../ui/Buttons/ButtonWithIcon";
 import Popover from "../ui/Popover";
-import { FONTS, MAX_FONT_SIZE, MIN_FONT_SIZE } from "./fonts";
+import { FONTS, MAX_FONT_SIZE, MIN_FONT_SIZE } from "../../design/documentFonts";
 import Segmented from "./Segmented";
 import SettingsSection from "./SettingsSection";
 

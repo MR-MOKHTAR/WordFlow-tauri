@@ -91,6 +91,14 @@
     "words": "{{value}} كلمة",
     "characters": "{{value}} حرف"
   },
+  "font": {
+    "label": "خط النص وحجمه",
+    "size": "الحجم",
+    "smaller": "أصغر (Ctrl+[)",
+    "larger": "أكبر (Ctrl+])",
+    "search": "البحث عن خط",
+    "clear": "الخط والحجم الافتراضيان"
+  },
   "find": {
     "label": "البحث في النص",
     "text": "بحث",

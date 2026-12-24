@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
+import { useActiveEditor } from "../../stores/activeEditor";
 import { useAppearance } from "../../stores/appearance";
 import { openFindBar } from "../../stores/find";
 import { useOpenNoteName } from "../../stores/notes";
 import { usePanels } from "../../stores/panels";
+import { stepSize } from "../editor/textLook";
 import useMakePdf from "../word/useMakePdf";
 import useOpenWord from "../word/useOpenWord";
 import useSaveNote from "../word/useSaveNote";
@@ -13,6 +15,12 @@ import { NOTE_SEARCH_ID } from "../sideBar/noteSearchId";
 export function focusNoteSearch() {
   useAppearance.getState().setSidebarOpen(true);
   requestAnimationFrame(() => document.getElementById(NOTE_SEARCH_ID)?.focus());
+}
+
+/** Makes the selected text larger or smaller by a point. */
+function changeSize(step: 1 | -1) {
+  const { editor } = useActiveEditor.getState();
+  if (editor?.isFocused) stepSize(editor, step);
 }
 
 /**
@@ -33,6 +41,8 @@ export default function useShortcuts() {
     KeyP: () => noteName && makePdf(noteName),
     KeyN: () => usePanels.getState().setNewNoteOpen(true),
     Backslash: () => useAppearance.getState().toggleSidebar(),
+    BracketRight: () => changeSize(1),
+    BracketLeft: () => changeSize(-1),
     Comma: () => usePanels.getState().setSettingsOpen(true),
     // Without a note there is no text to search, but there are notes to find.
     KeyF: () => (noteName ? openFindBar(false) : focusNoteSearch()),
