@@ -24,7 +24,7 @@ function ShowModals() {
   } = useDeleteFile();
   const { openRemoveCellModal, setOpenRemoveCellModal, CellID } =
     useRemoveCell();
-  const { setCells } = useCellsContext();
+  const { cells, setCells } = useCellsContext();
   const { activeFile } = useFilesContext();
 
   const saveFile = useSaveFile({
@@ -36,16 +36,14 @@ function ShowModals() {
 
   const removeCellHandler = useCallback(
     (cellId: string) => {
-      setCells((prev) => {
-        const newCells = prev.filter((cell) => cell.id !== cellId);
-        return newCells;
-      });
+      const remaining = cells.filter((cell) => cell.id !== cellId);
+      setCells(remaining);
 
-      if (activeFile) saveFile(activeFile);
+      if (activeFile) saveFile(activeFile, remaining);
 
       localStorage.removeItem(cellId);
     },
-    [saveFile, setCells],
+    [activeFile, cells, saveFile, setCells],
   );
 
   const { openExportModal } = useExportPDF();

@@ -21,13 +21,15 @@ export type FileState = {
   cells: CellType[];
   isDirty: boolean;
   hasLoadedOnce: boolean;
+  /** False until the cells have been read from the database; such a file must never be saved. */
+  isLoaded: boolean;
   lastOpened: number;
 };
 
 export type FilesContextType = {
   files: Record<string, FileState>;
   activeFile: string | null;
-  openFile: (name: string, cells: CellType[]) => void;
+  registerFiles: (names: string[]) => void;
   setActiveFile: (name: string) => void;
   updateCells: (
     name: string,
@@ -39,8 +41,12 @@ export type FilesContextType = {
   ) => void;
   removeFile: (name: string) => void;
   renameFile: (oldName: string, newName: string) => void;
-  openFileWithFetch: (name: string) => void;
-  closeFile: (name: string, saveFile: (fileName: string) => void) => void;
+  /** Resolves to false, leaving the current file open, when the note can't be read. */
+  openFileWithFetch: (name: string) => Promise<boolean>;
+  closeFile: (
+    name: string,
+    saveFile: (fileName: string) => Promise<boolean>
+  ) => Promise<void>;
 };
 
 export type FileNameContextType = {
