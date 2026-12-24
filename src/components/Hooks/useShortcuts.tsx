@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useAppearance } from "../../stores/appearance";
+import { openFindBar } from "../../stores/find";
 import { useOpenNoteName } from "../../stores/notes";
 import { usePanels } from "../../stores/panels";
 import useMakePdf from "../word/useMakePdf";
@@ -33,6 +34,9 @@ export default function useShortcuts() {
     KeyN: () => usePanels.getState().setNewNoteOpen(true),
     Backslash: () => useAppearance.getState().toggleSidebar(),
     Comma: () => usePanels.getState().setSettingsOpen(true),
+    // Without a note there is no text to search, but there are notes to find.
+    KeyF: () => (noteName ? openFindBar(false) : focusNoteSearch()),
+    KeyH: () => noteName && openFindBar(true),
     "Shift+KeyF": focusNoteSearch,
   };
   const actionsRef = useRef(actions);

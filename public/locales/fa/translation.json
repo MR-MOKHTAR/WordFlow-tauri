@@ -91,6 +91,19 @@
     "words": "{{value}} کلمه",
     "characters": "{{value}} نویسه"
   },
+  "find": {
+    "label": "پیدا کردن در متن",
+    "text": "پیدا کن",
+    "replacement": "جایگزین با",
+    "previous": "مورد قبلی",
+    "next": "مورد بعدی",
+    "exact": "فقط عین همین نوشته، با نیم‌فاصله و اعراب",
+    "count": "{{current}} از {{total}}",
+    "none": "پیدا نشد",
+    "replace": "جایگزینی",
+    "replaceAll": "جایگزینی همه",
+    "replaced": "{{value}} مورد جایگزین شد."
+  },
   "toolbar": {
     "label": "قالب‌بندی متن",
     "undo": "واگرد",
