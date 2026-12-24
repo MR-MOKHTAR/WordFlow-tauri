@@ -13,11 +13,15 @@ import {
 } from "../../stores/notes";
 import { useTextFont } from "../../stores/textFont";
 import { editorExtensions } from "./editorExtensions";
+import FindBar from "./find/FindBar";
+import { Find } from "./find/findExtension";
 import { scrollCaretIntoView } from "./scrollCaretIntoView";
 
 /** A pause in typing after which the note is saved, and the longest wait for one. */
 const AUTOSAVE_PAUSE = 1000;
 const AUTOSAVE_MAX_WAIT = 10_000;
+
+const extensions = [...editorExtensions, Find];
 
 const preventDefault = (_view: unknown, event: Event) => {
   event.preventDefault();
@@ -44,7 +48,13 @@ function saveVersion(version: string) {
 /** The open note, as one continuous text. */
 export default function NoteEditor() {
   const note = useOpenNote();
-  return note ? <Text key={note.version} note={note} /> : null;
+  if (!note) return null;
+  return (
+    <main className="flex min-w-0 flex-1 flex-col bg-surface">
+      <FindBar />
+      <Text key={note.version} note={note} />
+    </main>
+  );
 }
 
 function Text({ note: { id, version, content } }: { note: Note }) {
@@ -61,7 +71,7 @@ function Text({ note: { id, version, content } }: { note: Note }) {
   );
 
   const editor = useEditor({
-    extensions: editorExtensions,
+    extensions,
     content: initialContent,
     // Keeps tabs and repeated spaces of Word files.
     parseOptions: { preserveWhitespace: "full" },
@@ -93,9 +103,9 @@ function Text({ note: { id, version, content } }: { note: Note }) {
   };
 
   return (
-    <main
+    <div
       data-note-scroller
-      className="thin-scrollbar min-w-0 flex-1 overflow-y-auto bg-surface"
+      className="thin-scrollbar min-h-0 flex-1 overflow-y-auto"
     >
       <div
         className={clsx(
@@ -114,6 +124,6 @@ function Text({ note: { id, version, content } }: { note: Note }) {
           onClick={() => editor?.commands.focus("end")}
         />
       </div>
-    </main>
+    </div>
   );
 }

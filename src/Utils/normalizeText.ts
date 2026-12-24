@@ -1,13 +1,26 @@
+const folded = new Map<string, string>();
+
+function fold(character: string): string {
+  if (character === "ي") return "ی";
+  if (character === "ك") return "ک";
+  if (/[\u064B-\u065F\u0670\u0640]/.test(character)) return "";
+  if (/[\s\u200c]/.test(character)) return " ";
+  const lower = character.toLowerCase();
+  return lower.length === character.length ? lower : character;
+}
+
 /**
- * Makes two spellings of the same Persian or Arabic text compare as equal:
- * Arabic ي/ك against Persian ی/ک, half-spaces, vowel marks and letter case.
+ * Gives a character the form in which texts are compared, so that two spellings
+ * of the same Persian or Arabic text are equal: Arabic ي/ك against Persian ی/ک,
+ * half-spaces, letter case, and vowel marks, which become "".
  */
+export function foldCharacter(character: string): string {
+  let result = folded.get(character);
+  if (result === undefined) folded.set(character, (result = fold(character)));
+  return result;
+}
+
+/** The form of a whole name in which it is compared with another. */
 export function normalizeText(text: string): string {
-  return text
-    .replace(/ي/g, "ی")
-    .replace(/ك/g, "ک")
-    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
-    .replace(/[\s\u200c]+/g, " ")
-    .trim()
-    .toLocaleLowerCase();
+  return Array.from(text, foldCharacter).join("").replace(/ +/g, " ").trim();
 }

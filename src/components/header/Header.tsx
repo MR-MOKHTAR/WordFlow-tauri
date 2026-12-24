@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { LuFilePlus2, LuPanelRight } from "react-icons/lu";
+import { LuFilePlus2, LuPanelRight, LuSearch } from "react-icons/lu";
 import { useAppearance } from "../../stores/appearance";
 import { useOpenNoteName } from "../../stores/notes";
+import { openFindBar } from "../../stores/find";
 import { usePanels } from "../../stores/panels";
 import SettingsPanel from "../settings/SettingsPanel";
 import FormatToolbar, { Divider } from "../toolbar/FormatToolbar";
@@ -61,6 +62,12 @@ export default function Header() {
 
       {noteName && (
         <>
+          <ToolButton
+            label={t("find.label")}
+            shortcut="Ctrl+F"
+            icon={<LuSearch size={15} />}
+            onClick={() => openFindBar(false)}
+          />
           <WordCount />
           <SaveStatus />
           <SaveAsWord />
