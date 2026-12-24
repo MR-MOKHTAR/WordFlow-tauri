@@ -8,7 +8,6 @@ import History from "@tiptap/extension-history";
 import TextAlignExtension from "@tiptap/extension-text-align";
 import CellHeader from "../cellHeader/CellHeader";
 import TiptapCellEditor from "./TiptapCellEditor";
-import AIPanel from "../AI/AIPanel";
 import debounce from "lodash.debounce";
 import WordCount from "./WordCount";
 import useFilesContext from "../contexts/FilesContext/useFilesContext";
@@ -45,23 +44,8 @@ export default function CellWrapper({
 }: CellWrapperProps) {
   const [content, setContent] = useState(initialContent);
   const [isOpen, setIsOpen] = useState(initialIsOpen);
-  const [isAIOpen, setIsAIOpen] = useState(false);
-  const handleToggleAI = useCallback(() => setIsAIOpen((v) => !v), []);
-  const handleCloseAI = useCallback(() => setIsAIOpen(false), []);
   const { updateFileMeta, activeFile, files } = useFilesContext();
   const saveFile = useSaveFile({ mode: "instant" });
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (isAIOpen && containerRef.current) {
-      setTimeout(() => {
-        containerRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "end",
-        });
-      }, 100);
-    }
-  }, [isAIOpen]);
 
   const onContentUpdateRef = useRef(onContentUpdate);
 
@@ -126,22 +110,6 @@ export default function CellWrapper({
   );
 
   const extensions = useMemo(() => {
-    const AIHotkey = Extension.create({
-      name: "aiHotkey",
-      addKeyboardShortcuts() {
-        return {
-          "Mod-j": () => {
-            handleToggleAI();
-            return true;
-          },
-          "Mod-ت": () => {
-            handleToggleAI();
-            return true;
-          },
-        };
-      },
-    });
-
     return [
       StarterKit.configure({
         undoRedo: false,
@@ -181,9 +149,8 @@ export default function CellWrapper({
       TextAlignExtension.configure({
         types: ["heading", "paragraph", "listItem"],
       }),
-      AIHotkey,
     ];
-  }, [handleToggleAI]);
+  }, []);
 
   const noScrollPlugin = new Plugin({
     props: {
@@ -231,7 +198,6 @@ export default function CellWrapper({
 
   return (
     <div
-      ref={containerRef}
       onClick={() => {
         if (!isOpen) setIsOpen(true);
       }}
@@ -242,8 +208,6 @@ export default function CellWrapper({
       <CellHeader
         editor={editor}
         cellId={cellId}
-        isAIActive={isAIOpen}
-        onToggleAI={handleToggleAI}
         isOpen={isOpen}
         setIsOpen={setIsOpen}
       />
@@ -251,7 +215,6 @@ export default function CellWrapper({
         <TiptapCellEditor key={cellId} content={content} editor={editor} />
       )}
       {isOpen && <WordCount editor={editor} />}
-      {isAIOpen && <AIPanel editor={editor} onClose={handleCloseAI} />}
     </div>
   );
 }

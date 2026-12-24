@@ -11,8 +11,6 @@
     "theme": "تبديل السمة",
     "language": "اللغة",
     "fontSettings": "إعدادات الخط",
-    "aiSettings": "إعدادات الذكاء الاصطناعي",
-    "aiAssistant": "مساعد الذكاء الاصطناعي",
     "exportPdf": "تصدير PDF",
     "save": "حفظ",
     "saveTooltip": "حفظ (Ctrl+S)"
@@ -26,9 +24,7 @@
     "titlePlaceholder": "عنوان الخلية…",
     "number": "خلية {{index}}",
     "words": "الكلمات",
-    "characters": "الأحرف",
-    "generateTitle": "إنشاء عنوان بالذكاء الاصطناعي",
-    "emptyForTitle": "لا يوجد نص لإنشاء عنوان منه."
+    "characters": "الأحرف"
   },
   "delete": {
     "message": "لا يمكن التراجع عن حذف {{title}}.",
@@ -67,32 +63,6 @@
     "h2": "عنوان ٢",
     "h3": "عنوان ٣",
     "h4": "عنوان ٤"
-  },
-  "ai": {
-    "settings": "إعدادات الذكاء الاصطناعي",
-    "provider": "المزوّد",
-    "model": "النموذج",
-    "getApiKey": "الحصول على مفتاح API ↗",
-    "save": "حفظ الإعدادات",
-    "saved": "✓ تم الحفظ!",
-    "info": "يتم تخزين مفاتيح API محليًا على جهازك فقط",
-    "closePanel": "إغلاق لوحة الذكاء الاصطناعي",
-    "processing": "جارٍ المعالجة…",
-    "emptyCell": "الخلية فارغة. اكتب شيئًا أولاً.",
-    "result": "النتيجة",
-    "replace": "استبدال",
-    "append": "إضافة",
-    "tryAgain": "حاول مرة أخرى",
-    "actions": {
-      "continue": "أكمل",
-      "rephrase": "إعادة الصياغة",
-      "summarize": "تلخيص",
-      "expand": "توسيع",
-      "shorten": "اختصار",
-      "fix_grammar": "تصحيح الإملاء",
-      "translate_en": "ترجمة → EN",
-      "translate_fa": "ترجمة → FA"
-    }
   },
   "welcome": {
     "title": "مرحبًا بك في WordFlow",

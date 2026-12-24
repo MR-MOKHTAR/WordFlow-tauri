@@ -13,7 +13,6 @@ import CellsProvider from "./components/contexts/cell/CellsContext";
 import RemoveCellProvider from "./components/contexts/cell/Remove";
 import PDFProvider from "./components/contexts/ExportPDFModal/PDFProvider";
 import { CssBaseline } from "@mui/material";
-import { AIModalProvider } from "./components/contexts/AIModal/AIModalContext";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
@@ -26,10 +25,8 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
                 <RemoveCellProvider>
                   <PDFProvider>
                     <NewFileProvider>
-                      <AIModalProvider>
-                        <CssBaseline />
-                        <App />
-                      </AIModalProvider>
+                      <CssBaseline />
+                      <App />
                     </NewFileProvider>
                   </PDFProvider>
                 </RemoveCellProvider>

@@ -9,15 +9,12 @@ import Bold from "./Bold";
 import Italic from "./Italic";
 import { Dispatch, memo, SetStateAction } from "react";
 import Heading from "./Heading";
-import AIButton from "./AIButton";
 import TextAlign from "./TextAlign";
 import CellCollapseToggle from "../cells/CellCollapseToggle";
 
 type propType = {
   cellId: string;
   editor: Editor | null;
-  isAIActive: boolean;
-  onToggleAI: () => void;
   isOpen: boolean;
   setIsOpen: Dispatch<SetStateAction<boolean>>;
 };
@@ -26,21 +23,9 @@ const Divider = () => (
   <span className="mx-0.5 h-4 w-px bg-border-light dark:bg-white/10 self-center" />
 );
 
-function CellHeader({
-  cellId,
-  editor,
-  isAIActive,
-  onToggleAI,
-  isOpen,
-  setIsOpen,
-}: propType) {
+function CellHeader({ cellId, editor, isOpen, setIsOpen }: propType) {
   return (
     <div className="cell-header pointer-events-none">
-      {/* AI assistant — kept on its own, away from the formatting tools */}
-      <div className="pointer-events-auto">
-        <AIButton isActive={isAIActive} onToggle={onToggleAI} />
-      </div>
-
       {/* Formatting & cell actions */}
       <div className="flex items-center gap-x-1 pointer-events-auto">
         {/* History */}
