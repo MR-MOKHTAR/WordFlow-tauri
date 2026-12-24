@@ -3,8 +3,6 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "retry": "Retry",
-    "save": "Save",
-    "warning": "Warning!",
     "close": "Close"
   },
   "header": {
@@ -60,11 +58,9 @@
     "create": "Create"
   },
   "toast": {
-    "openOrCreateFile": "Please open a file or create a new one!",
     "fileDeleted": "“{{name}}” was deleted.",
     "fileDeleteError": "The note could not be deleted. Please try again.",
     "fileExists": "A note with this name already exists.",
-    "fileCreateError": "The note could not be created.",
     "fileRenamed": "The note is now called “{{name}}”.",
     "loadFailed": "Could not open {{name}}. Please try again.",
     "saveFailed": "Not saved! Your text is still on screen; press Ctrl+S again.",
