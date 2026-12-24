@@ -91,6 +91,19 @@
     "words": "{{value}} كلمة",
     "characters": "{{value}} حرف"
   },
+  "find": {
+    "label": "البحث في النص",
+    "text": "بحث",
+    "replacement": "استبدال بـ",
+    "previous": "النتيجة السابقة",
+    "next": "النتيجة التالية",
+    "exact": "مطابقة الكتابة نفسها مع التشكيل",
+    "count": "{{current}} من {{total}}",
+    "none": "لا توجد نتائج",
+    "replace": "استبدال",
+    "replaceAll": "استبدال الكل",
+    "replaced": "عدد ما استُبدل: {{value}}"
+  },
   "toolbar": {
     "label": "تنسيق النص",
     "undo": "تراجع",

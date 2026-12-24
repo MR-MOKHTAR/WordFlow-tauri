@@ -252,3 +252,13 @@ html .tiptap-editor .order-list[data-format="none"] {
   border: 0;
   border-top: 1px solid var(--line-strong);
 }
+
+/* What the find bar found. The one that the user is at stands out. */
+.tiptap-editor .find-match {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.tiptap-editor .find-current {
+  background: color-mix(in srgb, var(--accent) 50%, transparent);
+  outline: 1px solid var(--accent-text);
+}

@@ -91,6 +91,19 @@
     "words": "{{value}} words",
     "characters": "{{value}} characters"
   },
+  "find": {
+    "label": "Find in the text",
+    "text": "Find",
+    "replacement": "Replace with",
+    "previous": "Previous match",
+    "next": "Next match",
+    "exact": "Match exact spelling and case",
+    "count": "{{current}} of {{total}}",
+    "none": "Not found",
+    "replace": "Replace",
+    "replaceAll": "Replace all",
+    "replaced": "Replaced: {{value}}"
+  },
   "toolbar": {
     "label": "Text formatting",
     "undo": "Undo",
