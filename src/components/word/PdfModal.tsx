@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { openPath, revealItemInDir } from "@tauri-apps/plugin-opener";
 import { LuCircleAlert, LuCircleCheck } from "react-icons/lu";
 import { usePdfExport } from "../../stores/pdfExport";
-import useNotify from "../contexts/toast/useNotify";
+import { notify } from "../../stores/toast";
 import UnifiedButton from "../ui/Buttons/UnifiedButton";
 import MyModal from "../ui/MyModal";
 import Progress from "../ui/Progress";
@@ -14,7 +14,6 @@ const close = () => usePdfExport.setState({ status: "idle" });
 /** Reports on the PDF that is being made, and opens it when it is there. */
 export default function PdfModal() {
   const { t } = useTranslation();
-  const notify = useNotify();
   const { status, note, path } = usePdfExport();
   const makePdf = useMakePdf();
 
@@ -26,7 +25,7 @@ export default function PdfModal() {
         notify("error", t("pdf.openError"));
       });
     },
-    [notify, t],
+    [t],
   );
 
   if (status === "idle") return null;

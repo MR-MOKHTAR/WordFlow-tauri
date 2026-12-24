@@ -5,19 +5,18 @@ import {
   showWordLink,
   useWordLink,
 } from "../../stores/wordLink";
-import useFileName from "../contexts/fileName/useFileName";
-import useFilesContext from "../contexts/FilesContext/useFilesContext";
+import { useOpenNote } from "../../stores/notes";
 
 /** Keeps track of the Word file of the open note. */
 export default function useWordLinkSync() {
-  const { fileName } = useFileName();
-  const { files } = useFilesContext();
-  const isDirty = !!fileName && !!files[fileName]?.isDirty;
+  const note = useOpenNote();
+  const noteName = note?.name ?? null;
+  const isDirty = !!note?.isDirty;
   const linkedNote = useWordLink((s) => s.link?.noteId);
 
   useEffect(() => {
-    showWordLink(fileName || null).catch(console.error);
-  }, [fileName]);
+    showWordLink(noteName).catch(console.error);
+  }, [noteName]);
 
   useEffect(() => {
     if (isDirty) markWordFileOutdated();

@@ -10,10 +10,10 @@ import { useTranslation } from "react-i18next";
 import { LuSearch } from "react-icons/lu";
 import clsx from "clsx";
 import { useAppearance } from "../../stores/appearance";
+import { fetchNotes } from "../../stores/notes";
 import { isRTL } from "../i18next/i18n";
 import ListFiles from "./ListFiles";
 import { NOTE_SEARCH_ID } from "./noteSearchId";
-import useFetchFiles from "./useFetchFiles";
 import useReopenLastNote from "./useReopenLastNote";
 
 const MIN_WIDTH = 160;
@@ -32,9 +32,8 @@ function SideBar() {
   });
   const [isResizing, setIsResizing] = useState(false);
 
-  const fetchFiles = useFetchFiles();
   useEffect(() => {
-    fetchFiles();
+    fetchNotes().catch(console.error);
   }, []);
   useReopenLastNote();
 

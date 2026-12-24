@@ -1,12 +1,8 @@
 import { MouseEvent, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuPencil, LuTrash2 } from "react-icons/lu";
-import useFilesContext from "../contexts/FilesContext/useFilesContext";
-import useFileName from "../contexts/fileName/useFileName";
-import useDeleteFile from "../contexts/DeleteFileModal/useDeleteFile";
-import useNotify from "../contexts/toast/useNotify";
-import useSaveFile from "../SaveFile/useSaveFile";
-import { renameNote } from "../../services/db/notesRepo";
+import { renameNote, showNote, useNotes } from "../../stores/notes";
+import { usePanels } from "../../stores/panels";
 import { normalizeText } from "../../Utils/normalizeText";
 import FileItem from "./FileItem";
 
@@ -17,30 +13,11 @@ type ListFilesProps = {
 
 export default function ListFiles({ query }: ListFilesProps) {
   const { t } = useTranslation();
-  const saveFile = useSaveFile();
-  const { fileName } = useFileName();
+  const { notes, openId } = useNotes();
   const [menuOpen, setMenuOpen] = useState<string | null>(null);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [menuPos, setMenuPos] = useState<{ x: number; y: number } | null>(null);
   const [renamingFile, setRenamingFile] = useState<string | null>(null);
-
-  const { files, openFileWithFetch, renameFile } = useFilesContext();
-  const { setSelectedFile, setOpenDeleteFileModal } = useDeleteFile();
-  const notify = useNotify();
-
-  const handleFileClick = useCallback(
-    async (file: string) => {
-      // ذخیره باید پیش از عوض شدن صفحه شروع شود تا متن زندهٔ ادیتورها را بخواند.
-      if (fileName && fileName !== file && files[fileName]?.isDirty) {
-        void saveFile(fileName);
-      }
-
-      if (!(await openFileWithFetch(file))) {
-        notify("error", t("toast.loadFailed", { name: file }));
-      }
-    },
-    [fileName, files, openFileWithFetch, saveFile, notify, t],
-  );
 
   // کلیک روی سه‌نقطه‌ی گوشه
   const handleMenuToggle = useCallback(
@@ -65,26 +42,11 @@ export default function ListFiles({ query }: ListFilesProps) {
     [],
   );
 
-  const commitRename = useCallback(
-    async (oldName: string, rawName: string) => {
-      setRenamingFile(null);
-      const newName = rawName.trim().replace(/\.json$/i, "");
-      if (!newName || newName === oldName) return;
-      if (files[newName]) {
-        notify("error", t("toast.fileExists"));
-        return;
-      }
-
-      const res = await renameNote(oldName, newName);
-      if (!res.success) {
-        notify("error", res.error || t("toast.fileCreateError"));
-        return;
-      }
-      renameFile(oldName, newName);
-      notify("success", t("toast.fileRenamed", { name: newName }));
-    },
-    [files, renameFile, notify, t],
-  );
+  const commitRename = useCallback((oldName: string, rawName: string) => {
+    setRenamingFile(null);
+    const newName = rawName.trim();
+    if (newName && newName !== oldName) void renameNote(oldName, newName);
+  }, []);
 
   const cancelRename = useCallback(() => setRenamingFile(null), []);
 
@@ -99,22 +61,18 @@ export default function ListFiles({ query }: ListFilesProps) {
         label: t("contextMenu.delete"),
         icon: <LuTrash2 />,
         danger: true,
-        action: () => {
-          setSelectedFile(file);
-          setOpenDeleteFileModal(true);
-        },
+        action: () => usePanels.getState().setNoteToDelete(file),
       },
     ],
-    [t, setSelectedFile, setOpenDeleteFileModal],
+    [t],
   );
 
-  const names = Object.keys(files);
   const needle = normalizeText(query);
   const visible = needle
-    ? names.filter((name) => normalizeText(name).includes(needle))
-    : names;
+    ? notes.filter(({ name }) => normalizeText(name).includes(needle))
+    : notes;
 
-  if (names.length > 0 && visible.length === 0) {
+  if (notes.length > 0 && visible.length === 0) {
     return (
       <p className="px-3 py-2 text-xs leading-6 text-ink-muted">
         {t("sidebar.noMatch")}
@@ -124,14 +82,14 @@ export default function ListFiles({ query }: ListFilesProps) {
 
   return (
     <ul className="flex flex-col gap-px px-2 pb-2">
-      {visible.map((file) => (
+      {visible.map(({ id, name, isDirty }) => (
         <FileItem
-          key={file}
-          file={file}
-          isActive={file === fileName}
-          isDirty={files[file].isDirty}
-          isRenaming={renamingFile === file}
-          handleFileClick={handleFileClick}
+          key={id}
+          file={name}
+          isActive={id === openId}
+          isDirty={isDirty}
+          isRenaming={renamingFile === name}
+          handleFileClick={showNote}
           handleMenuToggle={handleMenuToggle}
           handleContextMenu={handleContextMenu}
           onCommitRename={commitRename}

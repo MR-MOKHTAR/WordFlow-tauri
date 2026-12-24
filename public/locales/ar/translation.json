@@ -19,18 +19,10 @@
     "ar": "العربية",
     "en": "English"
   },
-  "cell": {
-    "titlePlaceholder": "عنوان القسم {{number}}",
-    "collapse": "طي القسم",
-    "expand": "فتح القسم",
-    "copy": "نسخ نص القسم",
-    "delete": "حذف القسم"
-  },
   "delete": {
     "title": "حذف {{title}}؟",
     "message": "لا يمكن استعادته بعد الحذف.",
-    "file": "الملاحظة",
-    "note": "القسم"
+    "file": "الملاحظة"
   },
   "pdf": {
     "generating": "جارٍ إنشاء ملف PDF…",

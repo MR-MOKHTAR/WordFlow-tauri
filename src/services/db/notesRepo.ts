@@ -1,204 +1,104 @@
-import type Database from "@tauri-apps/plugin-sql";
 import { getDb } from "./database";
-import { CellType } from "../../components/Types";
 import i18n from "../../components/i18next/i18n";
 
-type NoteRow = { id: number };
-type CellRow = {
-  id: string;
-  title: string | null;
-  content: string | null;
-  is_open: number;
-};
+type Result<T = object> =
+  | ({ success: true } & T)
+  | { success: false; error: string };
 
-async function getNoteId(
-  db: Database,
-  name: string,
-): Promise<number | null> {
-  const rows = await db.select<NoteRow[]>(
-    "SELECT id FROM notes WHERE name = ?",
-    [name],
-  );
-  return rows.length ? rows[0].id : null;
+const failed = (error: unknown): { success: false; error: string } => ({
+  success: false,
+  error: error instanceof Error ? error.message : String(error),
+});
+
+// Writes run one at a time and in order, so that an older text can't be stored
+// after a newer one. Each is a single statement: it happens fully or not at all.
+let lastWrite: Promise<unknown> = Promise.resolve();
+
+function write<T extends object>(work: () => Promise<T>): Promise<Result<T>> {
+  const result = lastWrite
+    .then(work)
+    .then((value): Result<T> => ({ success: true, ...value }), failed);
+  lastWrite = result;
+  return result;
 }
 
-async function ensureNoteId(db: Database, name: string): Promise<number> {
-  const now = Date.now();
-  await db.execute(
-    "INSERT OR IGNORE INTO notes (name, created_at, updated_at) VALUES (?, ?, ?)",
-    [name, now, now],
-  );
-  const id = await getNoteId(db, name);
-  if (id == null) throw new Error(`Failed to resolve note id for "${name}"`);
-  return id;
-}
-
-/** All note names, most-recently-updated first. */
-export async function listNotes(): Promise<string[]> {
+async function isTaken(name: string): Promise<boolean> {
   const db = await getDb();
-  const rows = await db.select<{ name: string }[]>(
-    "SELECT name FROM notes ORDER BY updated_at DESC, name ASC",
-  );
-  return rows.map((r) => r.name);
+  const rows = await db.select<unknown[]>("SELECT 1 FROM notes WHERE name = ?", [
+    name,
+  ]);
+  return rows.length > 0;
 }
 
-/** Create a new note seeded with a single empty cell. */
-export async function createNote(
-  name: string,
-): Promise<{ success: boolean; error?: string }> {
+/** All notes without their text, most-recently-updated first. */
+export async function listNotes(): Promise<{ id: number; name: string }[]> {
   const db = await getDb();
-  try {
-    const existing = await getNoteId(db, name);
-    if (existing != null) {
-      return { success: false, error: i18n.t("toast.fileExists") };
-    }
+  return db.select(
+    "SELECT id, name FROM notes ORDER BY updated_at DESC, name ASC",
+  );
+}
+
+/** Creates a note. Fails if the name already exists. */
+export function createNote(name: string, content = "") {
+  return write(async () => {
+    if (await isTaken(name)) throw new Error(i18n.t("toast.fileExists"));
+    const db = await getDb();
     const now = Date.now();
-    await db.execute(
-      "INSERT INTO notes (name, created_at, updated_at) VALUES (?, ?, ?)",
-      [name, now, now],
+    const { lastInsertId } = await db.execute(
+      "INSERT INTO notes (name, content, created_at, updated_at) VALUES (?, ?, ?, ?)",
+      [name, content, now, now],
     );
-    const id = await getNoteId(db, name);
-    await db.execute(
-      "INSERT INTO cells (id, note_id, position, title, content, is_open) VALUES (?, ?, ?, ?, ?, ?)",
-      [crypto.randomUUID(), id, 0, "", "", 1],
-    );
-    return { success: true };
-  } catch (err) {
-    return { success: false, error: err instanceof Error ? err.message : String(err) };
-  }
+    return { id: lastInsertId as number };
+  });
 }
 
-/** Delete a note and all of its cells. */
-export async function deleteNote(
-  name: string,
-): Promise<{ success: boolean; error?: string }> {
-  try {
+export function deleteNote(id: number) {
+  return write(async () => {
     const db = await getDb();
-    const id = await getNoteId(db, name);
-    if (id != null) {
-      await db.execute("DELETE FROM cells WHERE note_id = ?", [id]);
-      await db.execute("DELETE FROM notes WHERE id = ?", [id]);
-    }
-    return { success: true };
-  } catch (err) {
-    return { success: false, error: err instanceof Error ? err.message : String(err) };
-  }
+    await db.execute("DELETE FROM notes WHERE id = ?", [id]);
+    return {};
+  });
 }
 
-/** Rename a note. Fails if the new name already exists. */
-export async function renameNote(
-  oldName: string,
-  newName: string,
-): Promise<{ success: boolean; error?: string }> {
-  const db = await getDb();
-  const name = newName.trim();
-  if (!name) return { success: false, error: i18n.t("toast.fileCreateError") };
-  if (name === oldName) return { success: true };
-  try {
-    const taken = await getNoteId(db, name);
-    if (taken != null) {
-      return { success: false, error: i18n.t("toast.fileExists") };
-    }
-    await db.execute("UPDATE notes SET name = ?, updated_at = ? WHERE name = ?", [
+/** Renames a note. Fails if the new name already exists. */
+export function renameNote(id: number, name: string) {
+  return write(async () => {
+    if (await isTaken(name)) throw new Error(i18n.t("toast.fileExists"));
+    const db = await getDb();
+    await db.execute("UPDATE notes SET name = ?, updated_at = ? WHERE id = ?", [
       name,
-      Date.now(),
-      oldName,
-    ]);
-    return { success: true };
-  } catch (err) {
-    return { success: false, error: err instanceof Error ? err.message : String(err) };
-  }
-}
-
-/** Load the ordered cells of a note. */
-export async function loadCells(
-  name: string,
-): Promise<{ success: boolean; data: CellType[]; error?: string }> {
-  try {
-    const db = await getDb();
-    const id = await getNoteId(db, name);
-    if (id == null) return { success: true, data: [] };
-
-    const rows = await db.select<CellRow[]>(
-      "SELECT id, title, content, is_open FROM cells WHERE note_id = ? ORDER BY position ASC",
-      [id],
-    );
-    const data: CellType[] = rows.map((r) => ({
-      id: r.id,
-      title: r.title ?? "",
-      content: r.content ?? "",
-      isOpen: !!r.is_open,
-    }));
-    return { success: true, data };
-  } catch (err) {
-    return {
-      success: false,
-      data: [],
-      error: err instanceof Error ? err.message : String(err),
-    };
-  }
-}
-
-// Saves run one at a time, so an older one can't finish after a newer one.
-let lastSave: Promise<unknown> = Promise.resolve();
-
-/**
- * Make a note's cells match the given array.
- *
- * The SQL plugin can't hold a transaction across calls, so the order matters:
- * one statement writes every cell, and only then are the removed cells deleted.
- * A failure at any point leaves the previously saved text in place.
- */
-export function saveCells(
-  name: string,
-  cells: CellType[],
-): Promise<{ success: boolean; error?: string }> {
-  const save = lastSave.then(() => writeCells(name, cells));
-  lastSave = save;
-  return save;
-}
-
-async function writeCells(
-  name: string,
-  cells: CellType[],
-): Promise<{ success: boolean; error?: string }> {
-  try {
-    const db = await getDb();
-    const id = await ensureNoteId(db, name);
-
-    if (cells.length) {
-      const rows = cells.map(() => "(?, ?, ?, ?, ?, ?)").join(", ");
-      const params = cells.flatMap((c, index) => [
-        c.id,
-        id,
-        index,
-        c.title ?? "",
-        c.content ?? "",
-        c.isOpen ? 1 : 0,
-      ]);
-      await db.execute(
-        `INSERT INTO cells (id, note_id, position, title, content, is_open) VALUES ${rows}
-         ON CONFLICT(id) DO UPDATE SET
-           note_id = excluded.note_id,
-           position = excluded.position,
-           title = excluded.title,
-           content = excluded.content,
-           is_open = excluded.is_open`,
-        params,
-      );
-    }
-
-    const kept = cells.map(() => "?").join(", ");
-    await db.execute(
-      `DELETE FROM cells WHERE note_id = ? AND id NOT IN (${kept})`,
-      [id, ...cells.map((c) => c.id)],
-    );
-    await db.execute("UPDATE notes SET updated_at = ? WHERE id = ?", [
       Date.now(),
       id,
     ]);
-    return { success: true };
-  } catch (err) {
-    return { success: false, error: err instanceof Error ? err.message : String(err) };
+    return {};
+  });
+}
+
+/** Reads the text of a note, as HTML. */
+export async function loadContent(
+  id: number,
+): Promise<Result<{ content: string }>> {
+  try {
+    const db = await getDb();
+    const [row] = await db.select<{ content: string }[]>(
+      "SELECT content FROM notes WHERE id = ?",
+      [id],
+    );
+    if (!row) throw new Error(`There is no note ${id}`);
+    return { success: true, content: row.content };
+  } catch (error) {
+    return failed(error);
   }
+}
+
+export function saveContent(id: number, content: string) {
+  return write(async () => {
+    const db = await getDb();
+    const { rowsAffected } = await db.execute(
+      "UPDATE notes SET content = ?, updated_at = ? WHERE id = ?",
+      [content, Date.now(), id],
+    );
+    if (!rowsAffected) throw new Error(`There is no note ${id}`);
+    return {};
+  });
 }

@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { LuCheck, LuSave } from "react-icons/lu";
-import useFilesContext from "../contexts/FilesContext/useFilesContext";
-import useFileName from "../contexts/fileName/useFileName";
+import { useOpenNote } from "../../stores/notes";
 import { useWordLink } from "../../stores/wordLink";
 import Tooltip from "../ui/Tooltip";
 import useSaveNote from "../word/useSaveNote";
@@ -12,12 +11,10 @@ import useSaveNote from "../word/useSaveNote";
  */
 export default function SaveStatus() {
   const { t } = useTranslation();
-  const { fileName } = useFileName();
-  const { files } = useFilesContext();
+  const isChanged = useOpenNote()?.isDirty;
   const save = useSaveNote();
   const link = useWordLink((s) => s.link);
-  const isDirty =
-    !!fileName && (!!files[fileName]?.isDirty || !!link?.pending);
+  const isDirty = isChanged || link?.pending;
   const wordFile = link?.path?.split(/[\\/]/).pop();
 
   return (

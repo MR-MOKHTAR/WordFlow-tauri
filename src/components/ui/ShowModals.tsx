@@ -1,71 +1,33 @@
-import DeleteModal from "./DeleteModal";
-import useDeleteFile from "../contexts/DeleteFileModal/useDeleteFile";
-import useRemoveCell from "../contexts/cell/useRemoveCell";
-import { useCellsContext } from "../contexts/cell/useCellsContext";
-import useSaveFile from "../SaveFile/useSaveFile";
-import React, { useCallback } from "react";
+import { memo } from "react";
 import { useTranslation } from "react-i18next";
+import { deleteNote } from "../../stores/notes";
+import { usePanels } from "../../stores/panels";
 import PdfModal from "../word/PdfModal";
+import DeleteModal from "./DeleteModal";
 import NewFileModal from "./NewFileModal";
 import QuestionModal from "./QuestionModal";
-import useNewFile from "../contexts/newfile/useNewFile";
-import useFilesContext from "../contexts/FilesContext/useFilesContext";
 
 function ShowModals() {
   const { t } = useTranslation();
-  const {
-    openDeleteFileModal,
-    closeFileModal,
-    selectedFile,
-    removeFileHandler,
-  } = useDeleteFile();
-  const { openRemoveCellModal, setOpenRemoveCellModal, CellID } =
-    useRemoveCell();
-  const { cells, setCells } = useCellsContext();
-  const { activeFile } = useFilesContext();
-
-  const saveFile = useSaveFile();
-
-  const { openNewFileModal } = useNewFile();
-
-  const removeCellHandler = useCallback(
-    (cellId: string) => {
-      const remaining = cells.filter((cell) => cell.id !== cellId);
-      setCells(remaining);
-
-      if (activeFile) saveFile(activeFile, remaining);
-
-      localStorage.removeItem(cellId);
-    },
-    [activeFile, cells, saveFile, setCells],
-  );
+  const { newNoteOpen, noteToDelete, setNoteToDelete } = usePanels();
 
   return (
     <div>
-      {openDeleteFileModal && (
+      {noteToDelete !== null && (
         <DeleteModal
           title={t("delete.file")}
-          onClose={closeFileModal}
+          onClose={() => setNoteToDelete(null)}
           onConfirm={() => {
-            if (selectedFile) removeFileHandler(selectedFile);
+            setNoteToDelete(null);
+            void deleteNote(noteToDelete);
           }}
         />
       )}
-      {openRemoveCellModal && (
-        <DeleteModal
-          title={t("delete.note")}
-          onClose={() => setOpenRemoveCellModal(false)}
-          onConfirm={() => {
-            if (CellID) removeCellHandler(CellID);
-            setOpenRemoveCellModal(false);
-          }}
-        />
-      )}
-      {openNewFileModal && <NewFileModal />}
+      {newNoteOpen && <NewFileModal />}
       <PdfModal />
       <QuestionModal />
     </div>
   );
 }
 
-export default React.memo(ShowModals);
+export default memo(ShowModals);

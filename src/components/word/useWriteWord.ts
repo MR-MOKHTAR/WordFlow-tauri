@@ -8,8 +8,8 @@ import {
   type SaveRequest,
 } from "../../services/word/wordFiles";
 import { askUser } from "../../stores/question";
+import { notify } from "../../stores/toast";
 import { setWordLink } from "../../stores/wordLink";
-import useNotify from "../contexts/toast/useNotify";
 import useConfirmReplace from "./useConfirmReplace";
 import useNoteDocument from "./useNoteDocument";
 
@@ -20,7 +20,6 @@ import useNoteDocument from "./useNoteDocument";
  */
 export default function useWriteWord() {
   const { t } = useTranslation();
-  const notify = useNotify();
   const confirmReplace = useConfirmReplace();
   const readNote = useNoteDocument();
 
@@ -54,7 +53,7 @@ export default function useWriteWord() {
         return undefined;
       }
     },
-    [t, notify],
+    [t],
   );
 
   return useCallback(
@@ -90,6 +89,6 @@ export default function useWriteWord() {
       notify("success", t("word.saved", { name }), 2500);
       return true;
     },
-    [t, notify, confirmReplace, readNote, write],
+    [t, confirmReplace, readNote, write],
   );
 }

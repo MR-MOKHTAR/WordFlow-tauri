@@ -19,18 +19,10 @@
     "ar": "العربية",
     "en": "English"
   },
-  "cell": {
-    "titlePlaceholder": "Title of section {{number}}",
-    "collapse": "Collapse section",
-    "expand": "Expand section",
-    "copy": "Copy section text",
-    "delete": "Delete section"
-  },
   "delete": {
     "title": "Delete this {{title}}?",
     "message": "It can't be restored afterwards.",
-    "file": "note",
-    "note": "section"
+    "file": "note"
   },
   "pdf": {
     "generating": "Making the PDF…",

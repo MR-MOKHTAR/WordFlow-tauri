@@ -19,18 +19,10 @@
     "ar": "العربية",
     "en": "English"
   },
-  "cell": {
-    "titlePlaceholder": "عنوان بخش {{number}}",
-    "collapse": "بستن بخش",
-    "expand": "باز کردن بخش",
-    "copy": "کپی متن بخش",
-    "delete": "حذف بخش"
-  },
   "delete": {
     "title": "حذف {{title}}؟",
     "message": "پس از حذف، بازگرداندن آن ممکن نیست.",
-    "file": "یادداشت",
-    "note": "بخش"
+    "file": "یادداشت"
   },
   "pdf": {
     "generating": "در حال ساخت PDF…",

@@ -4,30 +4,9 @@ import "./index.css";
 import "./stores/appearance";
 import "./components/i18next/i18n";
 import App from "./App";
-import FilesProvider from "./components/contexts/FilesContext/FilesContext.tsx";
-import FontProvider from "./components/contexts/FontModal/Provider.tsx";
-import DeletedFileContext from "./components/contexts/DeleteFileModal/DeleteFileContext.tsx";
-import NewFileProvider from "./components/contexts/newfile/Provider.tsx";
-import ToastProvider from "./components/contexts/toast/proviter";
-import CellsProvider from "./components/contexts/cell/CellsContext";
-import RemoveCellProvider from "./components/contexts/cell/Remove";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <ToastProvider>
-      <FilesProvider>
-        <FontProvider>
-          <DeletedFileContext>
-            <CellsProvider>
-              <RemoveCellProvider>
-                <NewFileProvider>
-                  <App />
-                </NewFileProvider>
-              </RemoveCellProvider>
-            </CellsProvider>
-          </DeletedFileContext>
-        </FontProvider>
-      </FilesProvider>
-    </ToastProvider>
+    <App />
   </React.StrictMode>,
 );

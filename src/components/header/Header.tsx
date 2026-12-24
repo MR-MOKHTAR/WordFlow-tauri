@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { LuFilePlus2, LuPanelRight } from "react-icons/lu";
 import { useAppearance } from "../../stores/appearance";
-import useFileName from "../contexts/fileName/useFileName";
-import useNewFile from "../contexts/newfile/useNewFile";
+import { useOpenNoteName } from "../../stores/notes";
+import { usePanels } from "../../stores/panels";
 import SettingsPanel from "../settings/SettingsPanel";
 import FormatToolbar, { Divider } from "../toolbar/FormatToolbar";
 import ToolButton from "../toolbar/ToolButton";
@@ -19,8 +19,8 @@ import WordCount from "./WordCount";
  */
 export default function Header() {
   const { t } = useTranslation();
-  const { fileName } = useFileName();
-  const { setOpenNewFileModal } = useNewFile();
+  const noteName = useOpenNoteName();
+  const setNewNoteOpen = usePanels((s) => s.setNewNoteOpen);
   const sidebarOpen = useAppearance((s) => s.sidebarOpen);
   const toggleSidebar = useAppearance((s) => s.toggleSidebar);
 
@@ -41,11 +41,11 @@ export default function Header() {
         label={t("header.newNote")}
         shortcut="Ctrl+N"
         icon={<LuFilePlus2 size={16} />}
-        onClick={() => setOpenNewFileModal(true)}
+        onClick={() => setNewNoteOpen(true)}
       />
       <OpenWord />
 
-      {fileName && (
+      {noteName && (
         <>
           <Divider />
           <FormatToolbar />
@@ -56,10 +56,10 @@ export default function Header() {
         data-tauri-drag-region
         className="h-full min-w-0 flex-1 truncate px-3 text-center text-[13px] leading-(--bar-height) font-medium"
       >
-        {fileName}
+        {noteName}
       </div>
 
-      {fileName && (
+      {noteName && (
         <>
           <WordCount />
           <SaveStatus />

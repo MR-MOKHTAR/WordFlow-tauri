@@ -5,8 +5,7 @@ const MARGIN = 48;
 
 /**
  * Scrolls just enough to keep the cursor in sight while writing. The default of
- * ProseMirror also moves every outer container, which makes the list of
- * sections jump.
+ * ProseMirror also moves every outer container.
  */
 export function scrollCaretIntoView(view: EditorView): boolean {
   const scroller = view.dom.closest<HTMLElement>("[data-note-scroller]");
