@@ -1,27 +1,36 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import debounce from "lodash.debounce";
 import { useTranslation } from "react-i18next";
-import { formatNumber } from "../../Utils/numberUtils";
+import type { Editor } from "@tiptap/react";
+import { LuCheck, LuChevronDown, LuCopy, LuTrash2 } from "react-icons/lu";
+import clsx from "clsx";
+import useRemoveCell from "../contexts/cell/useRemoveCell";
+import ButtonWithIcon from "../ui/Buttons/ButtonWithIcon";
 import { setCellFlush, clearCellFlush } from "./editorRegistry";
 
 type CellTitleBarProps = {
   index: number;
   cellId: string;
+  editor: Editor | null;
   initialTitle: string;
   onTitleUpdate: (title: string) => void;
+  isOpen: boolean;
+  onToggle: () => void;
 };
 
-/**
- * Editable title shown ABOVE the cell card (not on top of the toolbar).
- * Carries the cell number badge.
- */
+/** Title row of a section. Its buttons appear while the pointer is on the section. */
 function CellTitleBar({
   index,
   cellId,
+  editor,
   initialTitle,
   onTitleUpdate,
+  isOpen,
+  onToggle,
 }: CellTitleBarProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { setCellID, setOpenRemoveCellModal } = useRemoveCell();
+  const [copied, setCopied] = useState(false);
   const [title, setTitle] = useState(initialTitle);
 
   // Keep local state in sync when the underlying cell changes (e.g. file switch).
@@ -64,26 +73,66 @@ function CellTitleBar({
     [debouncedUpdate],
   );
 
+  const copyText = useCallback(async () => {
+    if (!editor || editor.isDestroyed) return;
+    await navigator.clipboard.writeText(editor.getText({ blockSeparator: "\n" }));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  }, [editor]);
+
+  const askToDelete = useCallback(() => {
+    setCellID(cellId);
+    setOpenRemoveCellModal(true);
+  }, [cellId, setCellID, setOpenRemoveCellModal]);
+
+  const number = (index + 1).toLocaleString(i18n.language);
+
   return (
-    <div className="flex items-center gap-2 mb-1.5 ps-0.5">
-      <span
-        className="flex items-center justify-center w-6 h-6 shrink-0 rounded-full
-          bg-primary-light/10 dark:bg-primary-dark/15 text-primary-light dark:text-primary-dark
-          text-xs font-bold select-none"
-        title={t("cell.number", { index: index + 1 })}
+    <div className="flex h-10 items-center gap-1">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        aria-label={t(isOpen ? "cell.collapse" : "cell.expand")}
+        className="-ms-6 flex size-5 shrink-0 items-center justify-center rounded text-ink-faint hover:bg-hover hover:text-ink"
       >
-        {formatNumber(index + 1)}
-      </span>
+        <LuChevronDown
+          size={16}
+          className={clsx(
+            "transition-transform duration-100",
+            !isOpen && "ltr:-rotate-90 rtl:rotate-90",
+          )}
+        />
+      </button>
       <input
         type="text"
         value={title}
         onChange={handleChange}
-        placeholder={t("cell.titlePlaceholder")}
-        dir="auto"
-        className="flex-1 min-w-0 bg-transparent text-sm font-medium outline-none border-none
-          text-gray-600 dark:text-gray-300 placeholder:text-gray-400 dark:placeholder:text-gray-500
-          focus:text-primary-light dark:focus:text-primary-dark transition-colors"
+        placeholder={t("cell.titlePlaceholder", { number })}
+        aria-label={t("cell.titlePlaceholder", { number })}
+        dir={title ? "auto" : undefined}
+        className="min-w-0 flex-1 bg-transparent text-[15px] font-bold text-accent-text outline-none placeholder:font-normal placeholder:text-ink-faint rtl:text-right"
       />
+      <div
+        className={clsx(
+          "flex shrink-0 items-center transition-opacity duration-100 group-hover:opacity-100 focus-within:opacity-100",
+          copied ? "opacity-100" : "opacity-0",
+        )}
+      >
+        <ButtonWithIcon
+          btnSize="sm"
+          label={t("cell.copy")}
+          onClick={copyText}
+          icon={copied ? <LuCheck size={15} /> : <LuCopy size={15} />}
+        />
+        <ButtonWithIcon
+          btnSize="sm"
+          variant="delete"
+          label={t("cell.delete")}
+          onClick={askToDelete}
+          icon={<LuTrash2 size={15} />}
+        />
+      </div>
     </div>
   );
 }

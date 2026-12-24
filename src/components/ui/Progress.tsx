@@ -1,29 +1,11 @@
-import * as React from "react";
-import Box from "@mui/material/Box";
-import LinearProgress from "@mui/material/LinearProgress";
-
-export default function LinearDeterminate() {
-  const [progress, setProgress] = React.useState(0);
-
- React.useEffect(() => {
-    const timer = setInterval(() => {
-      setProgress((oldProgress) => {
-        if (oldProgress >= 95) {
-          return 95; 
-        }
-        const diff = Math.random() * 10;
-        return Math.min(oldProgress + diff, 95);
-      });
-    }, 300);
-
-    return () => {
-      clearInterval(timer);
-    };
-  }, []);
-
+/** Moving bar for work whose remaining time is not known. */
+export default function Progress() {
   return (
-    <Box sx={{ width: "100%" }}>
-      <LinearProgress variant="determinate" value={progress} />
-    </Box>
+    <div
+      role="progressbar"
+      className="relative h-1 w-full overflow-hidden rounded-full bg-accent-soft"
+    >
+      <span className="animate-progress absolute inset-y-0 w-1/3 rounded-full bg-accent" />
+    </div>
   );
 }

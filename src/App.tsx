@@ -9,17 +9,19 @@ import MyToast from "./components/ui/MyToast";
 import useSaveFile from "./components/SaveFile/useSaveFile";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useTranslation } from "react-i18next";
+import useAutosave from "./components/Hooks/useAutosave";
+import useShortcuts from "./components/Hooks/useShortcuts";
 import useSyncHtmlDir from "./components/Hooks/useSyncHtmlDir";
 import useToast from "./components/contexts/toast/useToast";
 
 function App() {
   const { fileName } = useFileName();
   const saveFile = useSaveFile({ mode: "instant" });
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { setToast, setIsShowToast } = useToast();
   useSyncHtmlDir();
-
-  const isLatin = (i18n.language || "fa").split("-")[0] === "en";
+  useShortcuts();
+  useAutosave();
 
   useEffect(() => {
     let isClosing = false;
@@ -53,23 +55,10 @@ function App() {
     };
   }, [fileName, saveFile, setToast, setIsShowToast, t]);
 
-  // useEffect(() => {
-  //   (async function setupShortcuts() {
-  //     await register("CommandOrControl+N", () =>
-  //       emit("shortcut", { action: "newCell" as const })
-  //     );
-  //   })();
-  // }, []);
-
   return (
-    <div
-      className={`relative h-screen flex flex-col ${
-        isLatin ? "font-latin" : "font-Shabnam"
-      }`}
-    >
+    <div className="flex h-screen flex-col">
       <Header />
-      <div className="h-10" />
-      <div className="flex flex-1 min-h-0 ">
+      <div className="flex min-h-0 flex-1">
         <SideBar />
         {fileName ? <Editor /> : <WelcomeScreen />}
       </div>

@@ -1,6 +1,7 @@
 import React, { useCallback } from "react";
-import { LuFileText } from "react-icons/lu";
-import { FiMoreHorizontal } from "react-icons/fi";
+import { useTranslation } from "react-i18next";
+import { LuEllipsis } from "react-icons/lu";
+import clsx from "clsx";
 import ContextMenu, { type MenuItem } from "../ui/ContextMenu";
 
 type FileItemProps = {
@@ -10,7 +11,7 @@ type FileItemProps = {
   isRenaming: boolean;
   handleFileClick: (file: string) => void;
   handleMenuToggle: (
-    e: React.MouseEvent<SVGElement, MouseEvent>,
+    e: React.MouseEvent<HTMLButtonElement>,
     file: string,
   ) => void;
   handleContextMenu: (e: React.MouseEvent<HTMLLIElement>, file: string) => void;
@@ -40,16 +41,13 @@ const FileItem = React.memo(
     menuOpen,
     setMenuOpen,
   }: FileItemProps) => {
-    const onFileClick = useCallback(() => {
-      if (!isRenaming) handleFileClick(file);
-    }, [file, handleFileClick, isRenaming]);
-
+    const { t } = useTranslation();
+    const isMenuOpen = menuOpen === file;
     const onCloseMenu = useCallback(() => setMenuOpen(null), [setMenuOpen]);
 
     const onContextMenu = useCallback(
       (e: React.MouseEvent<HTMLLIElement>) => {
-        if (isRenaming) return;
-        handleContextMenu(e, file);
+        if (!isRenaming) handleContextMenu(e, file);
       },
       [file, handleContextMenu, isRenaming],
     );
@@ -63,64 +61,68 @@ const FileItem = React.memo(
       [file, onCommitRename, onCancelRename],
     );
 
+    if (isRenaming) {
+      return (
+        <li>
+          <input
+            autoFocus
+            dir="auto"
+            defaultValue={file}
+            aria-label={t("contextMenu.rename")}
+            onKeyDown={onRenameKeyDown}
+            onBlur={(e) => onCommitRename(file, e.currentTarget.value)}
+            onFocus={(e) => e.currentTarget.select()}
+            className="h-8 w-full rounded-control border border-accent-text bg-surface px-2 text-sm outline-none"
+          />
+        </li>
+      );
+    }
+
     return (
       <li
-        onClick={onFileClick}
         onContextMenu={onContextMenu}
-        className={`flex-between group relative cursor-pointer py-1.5 px-2 rounded-md transition-colors duration-150 ${
+        className={clsx(
+          "group flex h-8 items-center rounded-control transition-colors duration-100",
           isActive
-            ? "bg-[#E2E8F0] dark:bg-hover-dark"
-            : "hover:bg-[#e2e8f0] dark:hover:bg-[#44475A]/40"
-        }`}
-      >
-        <div className="flex items-center gap-x-2 flex-1 min-w-0 h-full overflow-hidden">
-          <LuFileText
-            className={`shrink-0 transition-colors duration-150 ${
-              isActive
-                ? "text-[#BD93F9]"
-                : "text-gray-500 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-200"
-            }`}
-            size={16}
-          />
-
-          {isRenaming ? (
-            <input
-              autoFocus
-              defaultValue={file}
-              onClick={(e) => e.stopPropagation()}
-              onKeyDown={onRenameKeyDown}
-              onBlur={(e) => onCommitRename(file, e.currentTarget.value)}
-              onFocus={(e) => e.currentTarget.select()}
-              className="block w-full min-w-0 text-sm bg-white dark:bg-[#1e1f29] text-gray-900 dark:text-gray-100 border border-primary-light/70 rounded px-1.5 py-0.5 outline-none focus:ring-2 focus:ring-primary-light/40"
-            />
-          ) : (
-            <span
-              className={`block w-full min-w-0 truncate text-sm transition-colors duration-150 ${
-                isActive
-                  ? "text-gray-900 dark:text-gray-100 font-medium"
-                  : "text-gray-700 dark:text-gray-300"
-              }`}
-            >
-              {file}
-            </span>
-          )}
-        </div>
-
-        {!isRenaming && (
-          <span className="relative flex items-center justify-center h-5 min-w-5 shrink-0">
-            {isDirty && <span className="dirty-dot group-hover:hidden" />}
-            <FiMoreHorizontal
-              className="cursor-pointer shrink-0 hidden group-hover:inline-block transition-colors duration-150 text-gray-400 hover:text-gray-700 dark:text-gray-500 dark:hover:text-gray-200"
-              size={16}
-              onClick={(e) => handleMenuToggle(e, file)}
-            />
-          </span>
+            ? "bg-accent-soft font-medium text-accent-text"
+            : "text-ink hover:bg-hover",
         )}
+      >
+        <button
+          type="button"
+          title={file}
+          aria-current={isActive || undefined}
+          onClick={() => handleFileClick(file)}
+          className="h-full min-w-0 flex-1 truncate rounded-control px-2 text-start text-sm"
+        >
+          <bdi>{file}</bdi>
+        </button>
+
+        <span className="relative flex size-7 shrink-0 items-center justify-center">
+          {isDirty && (
+            <span
+              title={t("save.unsaved")}
+              className="size-2 rounded-full bg-accent group-hover:hidden"
+            />
+          )}
+          <button
+            type="button"
+            aria-label={t("sidebar.noteMenu", { name: file })}
+            aria-expanded={isMenuOpen}
+            onClick={(e) => handleMenuToggle(e, file)}
+            className={clsx(
+              "absolute inset-0.5 flex items-center justify-center rounded-[5px] hover:bg-hover focus-visible:opacity-100",
+              isMenuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100",
+            )}
+          >
+            <LuEllipsis size={16} />
+          </button>
+        </span>
 
         <ContextMenu
           anchorEl={anchorEl}
           anchorPosition={menuPos}
-          open={menuOpen === file}
+          open={isMenuOpen}
           onClose={onCloseMenu}
           items={getMenuItems(file)}
         />

@@ -1,0 +1,86 @@
+/*
+ * Neutral values shared by every theme, for light and dark mode.
+ * A theme file (themes/*.css) only sets the accent colours on top of these.
+ */
+:root {
+  color-scheme: light;
+
+  /* Sizes: change these to make the whole app tighter or looser. */
+  --bar-height: 40px;
+  --control-size: 28px;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+
+  /* Font of the buttons and menus. The font of the text is a setting. */
+  --font-ui: "Shabnam", system-ui, sans-serif;
+
+  /* Text of the note */
+  --page-width: 1040px;
+  --page-gutter: clamp(16px, 4vw, 48px);
+  --doc-line-height: 2;
+  --doc-paragraph-gap: 0.5rem;
+
+  /* Surfaces: the text area is the brightest one. */
+  --surface: #ffffff;
+  --chrome: #f5f5f6;
+  --pop: #ffffff;
+  --hover: rgb(0 0 0 / 0.06);
+  --scrim: rgb(20 20 22 / 0.38);
+
+  --ink: #1f2023;
+  --ink-muted: #5f6368;
+  --ink-faint: #6b7077;
+
+  --line: #e3e3e6;
+  --line-strong: #c9cbd0;
+
+  --danger: #c4261a;
+  --success: #1e7a3e;
+  --shadow-panel: 0 8px 28px rgb(0 0 0 / 0.16), 0 1px 3px rgb(0 0 0 / 0.1);
+
+  /* Derived from the theme's accent */
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --bar: var(--accent);
+  --bar-ink: var(--on-accent);
+  --bar-hover: color-mix(in srgb, var(--on-accent) 16%, transparent);
+  --bar-active: var(--surface);
+  --bar-active-ink: var(--accent-text);
+  --bar-line: color-mix(in srgb, var(--on-accent) 30%, transparent);
+  --bar-edge: transparent;
+}
+
+/* The app is in English (see useSyncHtmlDir) */
+:root.latin {
+  --font-ui: "Shabnam Arabic", "Inter", system-ui, sans-serif;
+}
+
+:root.dark {
+  color-scheme: dark;
+
+  --surface: #1f1f1f;
+  --chrome: #181818;
+  --pop: #2a2a2a;
+  --hover: rgb(255 255 255 / 0.08);
+  --scrim: rgb(0 0 0 / 0.6);
+
+  --ink: #e6e6e6;
+  --ink-muted: #a8adb5;
+  --ink-faint: #8d929b;
+
+  --line: #323232;
+  --line-strong: #4a4a4a;
+
+  --danger: #ff8278;
+  --success: #6fcf8e;
+  --shadow-panel: 0 8px 28px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.06);
+
+  /* At night the bar goes quiet and only its active buttons carry the accent. */
+  --accent-soft: color-mix(in srgb, var(--accent) 20%, var(--surface));
+  --bar: var(--chrome);
+  --bar-ink: var(--ink);
+  --bar-hover: var(--hover);
+  --bar-active: var(--accent-soft);
+  --bar-active-ink: var(--accent-text);
+  --bar-line: var(--line-strong);
+  --bar-edge: var(--line);
+}

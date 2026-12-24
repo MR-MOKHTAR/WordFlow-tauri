@@ -32,16 +32,12 @@ function TiptapCellEditor({ content, editor }: TiptapCellEditorProps) {
   );
 
   return (
-    <div className="flex flex-col h-full cursor-text" onClick={() => editor?.chain().focus().run()}>
-      <EditorContent
-        editor={editor}
-        dir={dir}
-        className={`py-4 px-5 min-h-[35px] tracking-normal whitespace-pre-wrap caret-cyan-700 text-CellHeader-light dark:text-CellHeader-dark ${
-          dir === "rtl" ? "text-right" : "text-left"
-        }`}
-        style={editorStyle}
-      />
-    </div>
+    <EditorContent
+      editor={editor}
+      dir={dir}
+      className="pt-1 pb-4 whitespace-pre-wrap"
+      style={editorStyle}
+    />
   );
 }
 

@@ -9,6 +9,7 @@ import {
   type ReferenceType,
 } from "@floating-ui/react";
 import { isRTL } from "../i18next/i18n";
+import MenuRow from "./MenuRow";
 
 export type MenuItem = {
   label: string;
@@ -101,30 +102,21 @@ export default function ContextMenu({
       ref={refs.setFloating}
       dir={rtl ? "rtl" : "ltr"}
       style={floatingStyles}
-      className="z-[9999] min-w-44 p-1 rounded-xl border shadow-xl bg-context-light dark:bg-context-dark border-border-light dark:border-white/10 text-header-light dark:text-header-dark"
+      className="z-[60] min-w-40 rounded-panel bg-pop p-1.5 text-ink shadow-panel"
     >
-      <ul className="text-sm">
-        {items.map((item, i) => (
-          <li key={i}>
-            <button
-              type="button"
+      <ul>
+        {items.map((item) => (
+          <li key={item.label}>
+            <MenuRow
+              icon={item.icon}
+              danger={item.danger}
               onClick={() => {
                 item.action();
                 onClose();
               }}
-              className={`flex w-full items-center gap-2.5 px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors ${
-                item.danger
-                  ? "text-red-600 dark:text-red-400 hover:bg-red-500/10"
-                  : "hover:bg-hover-light dark:hover:bg-hover-dark"
-              }`}
             >
-              {item.icon && (
-                <span className="text-base shrink-0 opacity-80">
-                  {item.icon}
-                </span>
-              )}
-              <span className="truncate">{item.label}</span>
-            </button>
+              {item.label}
+            </MenuRow>
           </li>
         ))}
       </ul>

@@ -4,16 +4,15 @@
     "delete": "حذف",
     "retry": "تلاش مجدد",
     "save": "ذخیره",
-    "warning": "هشدار!"
+    "warning": "هشدار!",
+    "close": "بستن"
   },
   "header": {
-    "newNote": "یادداشت جدید (Ctrl+N)",
-    "theme": "تغییر پوسته",
-    "language": "زبان",
-    "fontSettings": "تنظیمات فونت",
+    "newNote": "یادداشت تازه",
     "exportPdf": "خروجی PDF",
-    "save": "ذخیره",
-    "saveTooltip": "ذخیره (Ctrl+S)"
+    "settings": "تنظیمات",
+    "showNotes": "نمایش فهرست یادداشت‌ها",
+    "hideNotes": "بستن فهرست یادداشت‌ها"
   },
   "language": {
     "fa": "فارسی",
@@ -21,16 +20,17 @@
     "en": "English"
   },
   "cell": {
-    "titlePlaceholder": "عنوان سلول…",
-    "number": "سلول {{index}}",
-    "words": "کلمات",
-    "characters": "حروف"
+    "titlePlaceholder": "عنوان بخش {{number}}",
+    "collapse": "بستن بخش",
+    "expand": "باز کردن بخش",
+    "copy": "کپی متن بخش",
+    "delete": "حذف بخش"
   },
   "delete": {
-    "message": "با حذف {{title}}، امکان بازیابی آن وجود نخواهد داشت.",
-    "confirm": "آیا مطمئن هستید که می‌خواهید ادامه دهید؟",
-    "file": "فایل",
-    "note": "یادداشت"
+    "title": "حذف {{title}}؟",
+    "message": "پس از حذف، بازگرداندن آن ممکن نیست.",
+    "file": "یادداشت",
+    "note": "بخش"
   },
   "pdf": {
     "generating": "در حال ساخت فایل PDF…",
@@ -43,12 +43,6 @@
     "requestSent": "درخواست ساخت PDF ارسال شد، لطفاً منتظر بمانید…",
     "openWindowError": "خطا در باز کردن پنجره ذخیره PDF"
   },
-  "font": {
-    "title": "تنظیمات فونت",
-    "software": "نرم‌افزار",
-    "system": "سیستم",
-    "size": "اندازه"
-  },
   "align": {
     "tooltip": "تراز متن",
     "right": "راست",
@@ -58,37 +52,106 @@
   },
   "heading": {
     "tooltip": "تیتر",
-    "normal": "معمولی",
+    "normal": "متن معمولی",
     "h1": "تیتر ۱",
     "h2": "تیتر ۲",
     "h3": "تیتر ۳",
     "h4": "تیتر ۴"
   },
   "welcome": {
-    "title": "به WordFlow خوش آمدید",
-    "subtitle": "یادداشت‌های خود را با تمرکز و سرعت بنویسید",
-    "createNote": "ایجاد یادداشت جدید",
-    "createNoteDesc": "یک فایل جدید برای شروع نوشتن بسازید",
-    "shortcutNewNote": "یادداشت جدید",
-    "shortcutSearch": "جستجو در فایل‌ها",
-    "shortcutSettings": "تنظیمات برنامه"
+    "title": "یادداشتی باز نیست",
+    "hint": "یکی را از فهرست باز کنید یا یادداشت تازه‌ای بسازید.",
+    "newNote": "یادداشت تازه",
+    "search": "جستجوی یادداشت",
+    "settings": "تنظیمات"
   },
   "newFile": {
-    "placeholder": "اسم فایل را وارد کنید…",
-    "create": "ایجاد"
+    "title": "نام یادداشت تازه",
+    "placeholder": "مثلاً: گزارش سفر",
+    "create": "ساختن"
   },
   "toast": {
     "openOrCreateFile": "لطفاً یک فایل باز کنید یا فایل جدید بسازید!",
-    "fileDeleted": "فایل {{name}} با موفقیت حذف شد.",
-    "fileExists": "فایلی با این نام وجود دارد!",
-    "fileCreateError": "خطا در ایجاد فایل",
-    "fileRenamed": "نام فایل به {{name}} تغییر یافت.",
-    "loadFailed": "فایل {{name}} باز نشد. دوباره تلاش کنید.",
+    "fileDeleted": "یادداشت «{{name}}» حذف شد.",
+    "fileExists": "یادداشتی با این نام وجود دارد.",
+    "fileCreateError": "یادداشت ساخته نشد.",
+    "fileRenamed": "نام یادداشت به «{{name}}» تغییر کرد.",
+    "loadFailed": "یادداشت «{{name}}» باز نشد. دوباره تلاش کنید.",
     "saveFailed": "ذخیره نشد! متن هنوز روی صفحه است؛ دوباره Ctrl+S را بزنید.",
     "closeUnsaved": "ذخیره نشد! از متن کپی بگیرید؛ اگر دوباره ببندید، تغییرات ذخیره‌نشده از بین می‌رود."
   },
   "contextMenu": {
     "rename": "تغییر نام",
     "delete": "حذف"
+  },
+  "window": {
+    "close": "بستن پنجره",
+    "maximize": "بزرگ کردن پنجره",
+    "minimize": "کوچک کردن پنجره"
+  },
+  "sidebar": {
+    "label": "یادداشت‌ها",
+    "search": "جستجوی یادداشت",
+    "noMatch": "یادداشتی با این نام پیدا نشد.",
+    "noteMenu": "گزینه‌های {{name}}"
+  },
+  "save": {
+    "now": "ذخیره",
+    "saved": "ذخیره شد",
+    "unsaved": "ذخیره نشده"
+  },
+  "count": {
+    "words": "{{value}} کلمه",
+    "characters": "{{value}} نویسه"
+  },
+  "toolbar": {
+    "label": "قالب‌بندی متن",
+    "undo": "واگرد",
+    "redo": "از نو",
+    "bold": "پررنگ",
+    "italic": "کج",
+    "underline": "زیرخط",
+    "strike": "خط‌خورده",
+    "textColor": "رنگ متن",
+    "clearColor": "رنگ خودکار",
+    "highlight": "هایلایت",
+    "clearHighlight": "بدون هایلایت",
+    "bulletList": "فهرست نقطه‌ای",
+    "orderedList": "فهرست شماره‌دار"
+  },
+  "colors": {
+    "red": "سرخ",
+    "orange": "نارنجی",
+    "gold": "طلایی",
+    "yellow": "زرد",
+    "green": "سبز",
+    "blue": "آبی",
+    "purple": "بنفش",
+    "pink": "صورتی",
+    "gray": "خاکستری"
+  },
+  "settings": {
+    "theme": "رنگ برنامه",
+    "themes": {
+      "orange": "نارنجی",
+      "red": "سرخ",
+      "amber": "کهربایی",
+      "blue": "آبی"
+    },
+    "mode": "روشنی صفحه",
+    "modes": {
+      "light": "روشن",
+      "dark": "تیره",
+      "system": "خودکار"
+    },
+    "font": "قلم متن",
+    "smaller": "کوچک‌تر",
+    "larger": "بزرگ‌تر",
+    "pageWidth": "پهنای متن",
+    "pageWidths": {
+      "readable": "خوانا",
+      "full": "تمام پهنا"
+    },
+    "language": "زبان"
   }
 }

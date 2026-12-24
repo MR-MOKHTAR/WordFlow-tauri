@@ -1,5 +1,3 @@
-import useFont from "../contexts/FontModal/useFont";
-import FontModal from "../Fonts/FontModal";
 import DeleteModal from "./DeleteModal";
 import useDeleteFile from "../contexts/DeleteFileModal/useDeleteFile";
 import useRemoveCell from "../contexts/cell/useRemoveCell";
@@ -15,7 +13,6 @@ import useFilesContext from "../contexts/FilesContext/useFilesContext";
 
 function ShowModals() {
   const { t } = useTranslation();
-  const { openFontModal } = useFont();
   const {
     openDeleteFileModal,
     closeFileModal,
@@ -49,7 +46,6 @@ function ShowModals() {
   const { openExportModal } = useExportPDF();
   return (
     <div>
-      {openFontModal && <FontModal />}
       {openDeleteFileModal && (
         <DeleteModal
           title={t("delete.file")}

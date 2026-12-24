@@ -11,22 +11,25 @@ type DeleteModalProp = {
 
 function DeleteModal({ onClose, onConfirm, title }: DeleteModalProp) {
   const { t } = useTranslation();
-  const onCloseHandler = useCallback(() => onClose(false), [onClose]);
+  const close = useCallback(() => onClose(false), [onClose]);
   return (
-    <MyModal contentSize="sm" hasXbtn={false}>
-      <h2 className="text-center mb-3 font-semibold">{t("common.warning")}</h2>
-      <p className="leading-relaxed text-center mb-7">
-        {t("delete.message", { title })}
-        <br />
-        <strong> {t("delete.confirm")}</strong>
+    <MyModal contentSize="sm" hasXbtn={false} onClose={close}>
+      <h2 className="mb-2 font-bold">{t("delete.title", { title })}</h2>
+      <p className="mb-5 text-sm leading-7 text-ink-muted">
+        {t("delete.message")}
       </p>
 
-      <div className="flex-between gap-x-3">
-        <UnifiedButton onClick={onCloseHandler} color="info" variant="outlined">
-          <span>{t("common.cancel")}</span>
+      <div className="flex justify-end gap-2">
+        <UnifiedButton onClick={close} color="info" variant="outlined">
+          {t("common.cancel")}
         </UnifiedButton>
-        <UnifiedButton onClick={onConfirm} color="error" variant="outlined">
-          <span>{t("common.delete")}</span>
+        <UnifiedButton
+          autoFocus
+          onClick={onConfirm}
+          color="error"
+          variant="contained"
+        >
+          {t("common.delete")}
         </UnifiedButton>
       </div>
     </MyModal>

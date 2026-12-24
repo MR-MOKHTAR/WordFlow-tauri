@@ -1,0 +1,96 @@
+/* How the text of a note looks. */
+.tiptap-editor {
+  outline: none;
+  min-height: calc(var(--doc-line-height) * 1em);
+  caret-color: var(--accent-text);
+}
+
+/* The editor turns ligatures off by default. In WebKit on Linux that lifts
+   Persian words with a hamza mark (دورهٔ، کشیدهٔ) off their line. */
+.ProseMirror.tiptap-editor {
+  font-variant-ligatures: normal;
+  font-feature-settings: normal;
+}
+
+.tiptap-editor p,
+.tiptap-editor li {
+  line-height: var(--doc-line-height);
+}
+
+.tiptap-editor p {
+  padding-bottom: var(--doc-paragraph-gap);
+}
+
+.tiptap-editor li > p {
+  padding-bottom: 0;
+}
+
+.tiptap-editor ul,
+.tiptap-editor ol {
+  padding-bottom: var(--doc-paragraph-gap);
+}
+
+.tiptap-editor li > ul,
+.tiptap-editor li > ol {
+  padding-bottom: 0;
+}
+
+/* The writing direction follows the app language. An alignment that was set
+   from the toolbar is an inline style and still wins. */
+html[dir="ltr"] .tiptap-editor {
+  direction: ltr;
+  text-align: left;
+}
+html[dir="rtl"] .tiptap-editor {
+  direction: rtl;
+  text-align: right;
+}
+
+.tiptap-editor .order-list {
+  list-style: decimal;
+  padding-inline-start: 1.6em;
+}
+html[lang="fa"] .tiptap-editor .order-list {
+  list-style: persian;
+}
+html[lang="ar"] .tiptap-editor .order-list {
+  list-style: arabic-indic;
+}
+.tiptap-editor .bullet-list {
+  list-style: disc;
+  padding-inline-start: 1.4em;
+}
+.tiptap-editor li::marker {
+  color: var(--accent-text);
+}
+
+.tiptap-editor :is(h1, h2, h3, h4) {
+  line-height: 1.6;
+  margin-block: 0.6em 0.3em;
+}
+.tiptap-editor > :first-child {
+  margin-top: 0;
+}
+.tiptap-editor h1 {
+  font-size: 1.8em;
+  font-weight: 700;
+}
+.tiptap-editor h2 {
+  font-size: 1.45em;
+  font-weight: 700;
+}
+.tiptap-editor h3 {
+  font-size: 1.2em;
+  font-weight: 700;
+}
+.tiptap-editor h4 {
+  font-size: 1.05em;
+  font-weight: 700;
+}
+
+/* Highlights are light tints, so their text stays dark in dark mode too. */
+.tiptap-editor mark {
+  color: #1f2023;
+  border-radius: 2px;
+  padding-inline: 0.1em;
+}

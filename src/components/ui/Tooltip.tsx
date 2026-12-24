@@ -63,11 +63,7 @@ const Tooltip = ({
         ref={refs.setFloating}
         style={{ position: strategy, top: y ?? 0, left: x ?? 0 }}
         data-floating-placement={placement}
-        className={`z-[9999] px-3 py-1.5 rounded-md text-sm 
-        text-stone-900 dark:text-[#f8f8f2] 
-        backdrop-blur-sm bg-white/80 dark:bg-[#2a2c38]/80
-        border border-gray-300 dark:border-[#44475A] 
-        shadow-md text-nowrap ${className}`}
+        className={`pointer-events-none z-[70] rounded-control bg-ink px-2 py-1 text-xs text-nowrap text-surface ${className}`}
       >
         {content}
       </div>
@@ -85,7 +81,8 @@ const Tooltip = ({
       ref={triggerRef}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      className="inline-block relative"
+      onPointerDown={handleMouseLeave}
+      className="relative flex"
     >
       {children}
       {isVisible && createPortal(tooltipNode, document.body)}

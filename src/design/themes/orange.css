@@ -1,0 +1,14 @@
+/* نارنجی — modelled on PowerPoint and Ubuntu */
+[data-theme="orange"] {
+  --accent: #d84004;
+  --accent-hover: #b93502;
+  --on-accent: #ffffff;
+  --accent-text: #c23a04;
+}
+.dark[data-theme="orange"],
+.dark [data-theme="orange"] {
+  --accent: #ff7a3d;
+  --accent-hover: #ff9562;
+  --on-accent: #2a0f00;
+  --accent-text: #ff9562;
+}
