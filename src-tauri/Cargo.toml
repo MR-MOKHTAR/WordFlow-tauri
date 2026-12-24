@@ -24,6 +24,17 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri-plugin-fs = "2"
 tauri-plugin-sql = { version = "2", features = ["sqlite"] }
+tauri-plugin-dialog = "2"
+quick-xml = "0.43"
+typst = "0.15"
+typst-layout = "0.15"
+typst-pdf = "0.15"
+typst-kit = { version = "0.15", features = ["scan-fonts"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
+wuff = "0.2.10"
+base64 = "0.23.1"
+percent-encoding = "2"
+tempfile = "3"
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-global-shortcut = "2"
