@@ -1,4 +1,9 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useState,
+  type CSSProperties,
+} from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import clsx from "clsx";
 import debounce from "lodash.debounce";
@@ -12,9 +17,14 @@ import {
   type Note,
 } from "../../stores/notes";
 import { useTextFont } from "../../stores/textFont";
+import { useTranslation } from "react-i18next";
+import { useReading, showSection } from "../../stores/reading";
+import CleanupDialog from "./CleanupDialog";
+import StatusBar from "./StatusBar";
 import { editorExtensions } from "./editorExtensions";
 import FindBar from "./find/FindBar";
 import { Find } from "./find/findExtension";
+import { useReadingPosition } from "./useReadingPosition";
 import { scrollCaretIntoView } from "./scrollCaretIntoView";
 
 /** A pause in typing after which the note is saved, and the longest wait for one. */
@@ -53,11 +63,15 @@ export default function NoteEditor() {
     <main className="flex min-w-0 flex-1 flex-col bg-surface">
       <FindBar />
       <Text key={note.version} note={note} />
+      <StatusBar />
     </main>
   );
 }
 
 function Text({ note: { id, version, content } }: { note: Note }) {
+  const { t } = useTranslation();
+  const { scroller, progress } = useReadingPosition(id);
+  const { zoom, reading, cleanup } = useReading();
   const fullWidth = useAppearance((s) => s.pageWidth === "full");
   const { fontFamily, fontSize } = useTextFont();
 
@@ -95,6 +109,10 @@ function Text({ note: { id, version, content } }: { note: Note }) {
     };
   }, [editor, version, autosave]);
 
+  useLayoutEffect(() => {
+    if (editor && !editor.isDestroyed) editor.setEditable(!reading, false);
+  }, [editor, reading]);
+
   const style: CSSProperties & Record<"--doc-font", string> = {
     fontSize: Math.max(12, Number(fontSize)),
     fontFamily,
@@ -103,27 +121,44 @@ function Text({ note: { id, version, content } }: { note: Note }) {
   };
 
   return (
-    <div
-      data-note-scroller
-      className="thin-scrollbar min-h-0 flex-1 overflow-y-auto"
-    >
+    <>
       <div
-        className={clsx(
-          "mx-auto w-full px-(--page-gutter) pt-5",
-          !fullWidth && "max-w-(--page-width)",
-        )}
+        ref={scroller}
+        data-note-scroller
+        tabIndex={reading ? 0 : undefined}
+        className="document-desk thin-scrollbar min-h-0 flex-1 overflow-auto"
+        onClick={(event) => {
+          const marker = (event.target as Element).closest<HTMLElement>(
+            "[data-kind=footnote], [data-kind=endnote], [data-kind=comment]",
+          );
+          if (marker) showSection("references", marker.dataset.source ?? null);
+        }}
       >
-        <EditorContent
-          editor={editor}
-          className="whitespace-pre-wrap"
-          style={style}
-        />
-        {/* Empty space after the text. A click on it continues writing at the end. */}
         <div
-          className="h-[40vh] cursor-text"
-          onClick={() => editor?.commands.focus("end")}
+          className={clsx(
+            "document-sheet",
+            !fullWidth && "max-w-(--page-width)",
+          )}
+          onClick={(event) => {
+            if (!reading && event.target === event.currentTarget)
+              editor?.commands.focus("end");
+          }}
+        >
+          <EditorContent
+            editor={editor}
+            className="document-content whitespace-pre-wrap"
+            style={{ ...style, zoom: zoom / 100 }}
+            data-hint={reading ? "" : t("study.placeholder")}
+          />
+        </div>
+      </div>
+      <div aria-hidden className="relative">
+        <div
+          ref={progress}
+          className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-accent rtl:origin-right"
         />
       </div>
-    </div>
+      {editor && cleanup && !reading && <CleanupDialog editor={editor} />}
+    </>
   );
 }

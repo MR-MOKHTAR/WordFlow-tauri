@@ -15,8 +15,8 @@
   --font-ui: "Shabnam", system-ui, sans-serif;
 
   /* Text of the note */
-  --page-width: 1040px;
-  --page-gutter: clamp(16px, 4vw, 48px);
+  --page-width: 820px;
+  --page-gutter: clamp(24px, 5vw, 74px);
   --doc-line-height: 2;
   --doc-paragraph-gap: 0.5rem;
 

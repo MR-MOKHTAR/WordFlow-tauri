@@ -262,3 +262,47 @@ html .tiptap-editor .order-list[data-format="none"] {
   background: color-mix(in srgb, var(--accent) 50%, transparent);
   outline: 1px solid var(--accent-text);
 }
+
+/* A continuous sheet. Zoom is confined to the editor, outside the stored HTML. */
+.document-desk {
+  padding: clamp(14px, 2.2vw, 32px);
+  background: color-mix(in srgb, var(--chrome), var(--line-strong) 23%);
+}
+.document-sheet {
+  width: 100%;
+  min-height: 100%;
+  margin-inline: auto;
+  padding: var(--page-gutter);
+  padding-bottom: max(var(--page-gutter), 14vh);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  box-shadow: 0 1px 3px #0000000c, 0 5px 16px #00000006;
+  cursor: text;
+}
+.document-content {
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.document-content:has(.tiptap-editor > p:only-child > br:only-child)::before {
+  content: attr(data-hint);
+  position: absolute;
+  pointer-events: none;
+  color: var(--ink-faint);
+  line-height: var(--doc-line-height);
+}
+.tiptap-editor :is([data-kind="footnote"], [data-kind="endnote"], [data-kind="comment"]) {
+  cursor: pointer;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: bold;
+  padding-inline: 0.3em;
+}
+.tiptap-editor [data-kind="comment"] {
+  width: .65em;
+  height: .55em;
+  background: var(--accent);
+}
+.tiptap-editor :is([data-kind="footnote"], [data-kind="endnote"], [data-kind="comment"]):hover {
+  outline: 1px solid var(--accent-text);
+}

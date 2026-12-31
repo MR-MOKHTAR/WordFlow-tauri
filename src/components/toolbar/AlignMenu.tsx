@@ -30,7 +30,11 @@ export default function AlignMenu({ editor }: { editor: Editor | null }) {
           !editor.isDestroyed &&
           ALIGNMENTS.find((a) => editor.isActive({ textAlign: a.value }))
             ?.value) ||
-        fallback,
+        (editor?.isActive({ dir: "ltr" })
+          ? "left"
+          : editor?.isActive({ dir: "rtl" })
+            ? "right"
+            : fallback),
     }) ?? fallback;
   const CurrentIcon = ALIGNMENTS.find((a) => a.value === current)!.Icon;
 

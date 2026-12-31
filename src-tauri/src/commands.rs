@@ -121,6 +121,17 @@ pub async fn open_word(app: AppHandle, path: PathBuf) -> Outcome<OpenedWord> {
     .await
 }
 
+/// Resolve read-only references from the local source, never the live file on disk.
+#[tauri::command]
+pub async fn word_annotations(app: AppHandle, key: String) -> Outcome<std::collections::HashMap<String, String>> {
+    blocking(move || {
+        let bytes = fs::read(source_file(&app, &key)?).map_err(|_| Failure::SourceMissing)?;
+        let doc = WordDoc::read(&key, bytes).map_err(Failure::NotWord)?;
+        Ok(doc.annotations())
+    })
+    .await
+}
+
 /// Saves the document and returns the time to pass in with the next save.
 #[tauri::command]
 pub async fn save_word(app: AppHandle, request: SaveRequest) -> Outcome<Option<u64>> {

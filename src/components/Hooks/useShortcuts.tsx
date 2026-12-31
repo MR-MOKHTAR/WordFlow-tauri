@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { showSection, toggleReading, useReading } from "../../stores/reading";
 import { useAppearance } from "../../stores/appearance";
 import { openFindBar } from "../../stores/find";
 import { useOpenNoteName } from "../../stores/notes";
@@ -11,7 +12,7 @@ import { NOTE_SEARCH_ID } from "../sideBar/noteSearchId";
 
 /** Opens the note list if needed and puts the cursor in its search box. */
 export function focusNoteSearch() {
-  useAppearance.getState().setSidebarOpen(true);
+  showSection("notes");
   requestAnimationFrame(() => document.getElementById(NOTE_SEARCH_ID)?.focus());
 }
 
@@ -36,7 +37,8 @@ export default function useShortcuts() {
     Comma: () => usePanels.getState().setSettingsOpen(true),
     // Without a note there is no text to search, but there are notes to find.
     KeyF: () => (noteName ? openFindBar(false) : focusNoteSearch()),
-    KeyH: () => noteName && openFindBar(true),
+    KeyH: () => noteName && !useReading.getState().reading && openFindBar(true),
+    "Shift+KeyO": () => noteName && showSection("outline"),
     "Shift+KeyF": focusNoteSearch,
   };
   const actionsRef = useRef(actions);
@@ -44,6 +46,12 @@ export default function useShortcuts() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.isComposing) return;
+      if (e.key === "F8" && noteName) {
+        e.preventDefault();
+        if (!e.repeat) toggleReading();
+        return;
+      }
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
       const action = actionsRef.current[(e.shiftKey ? "Shift+" : "") + e.code];
       if (!action) return;
@@ -52,5 +60,5 @@ export default function useShortcuts() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [noteName]);
 }

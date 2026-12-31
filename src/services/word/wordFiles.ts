@@ -60,3 +60,6 @@ export const wordSources = () => invoke<string[]>("word_sources");
 
 export const forgetWordSource = (key: string) =>
   invoke<void>("forget_word_source", { key });
+
+export const wordAnnotations = (key: string) =>
+  invoke<Record<string, string>>("word_annotations", { key });

@@ -46,8 +46,8 @@
     "h4": "Heading 4"
   },
   "welcome": {
-    "title": "No note is open",
-    "hint": "Open one from the list or create a new note.",
+    "title": "Read and write",
+    "hint": "Open a Word document or start with a blank page.",
     "newNote": "New note",
     "search": "Search notes",
     "settings": "Settings"
@@ -82,6 +82,9 @@
     "noteMenu": "Options for {{name}}"
   },
   "save": {
+    "local": "Saved locally",
+    "savedWord": "Saved to Word",
+    "pendingWord": "Word file out of date",
     "now": "Save",
     "saved": "Saved",
     "unsaved": "Not saved",
@@ -243,5 +246,40 @@
     },
     "auto": "Check automatically",
     "autoHint": "Once a day, without interrupting you"
+  },
+  "study": {
+    "size": "Font size in points",
+    "inherit": "Default size",
+    "file": "File",
+    "edit": "Edit",
+    "view": "View",
+    "read": "Read",
+    "replace": "Find and replace",
+    "notes": "Notes",
+    "outline": "Outline",
+    "references": "References",
+    "noHeadings": "Apply heading styles from the toolbar to build an outline.",
+    "noReferences": "No footnotes, endnotes or comments in this document.",
+    "unavailable": "Reference text unavailable.",
+    "footnote": "Footnote",
+    "endnote": "Endnote",
+    "comment": "Comment",
+    "smaller": "Zoom out",
+    "larger": "Zoom in",
+    "reset": "Reset zoom",
+    "rtl": "Right-to-left paragraph",
+    "ltr": "Left-to-right paragraph",
+    "placeholder": "Start writing…"
+  },
+  "cleanup": {
+    "title": "Persian cleanup",
+    "all": "Whole document",
+    "selection": "Selection",
+    "letters": "Persian letters ی and ک",
+    "spacing": "Spacing and punctuation",
+    "halfSpace": "Half-space after می and نمی",
+    "none": "No changes suggested with these options.",
+    "undo": "Undo with Ctrl+Z",
+    "apply": "Apply ({{value}})"
   }
 }
