@@ -1,0 +1,62 @@
+name: WordFlow Linux preview
+
+on:
+  push:
+    branches: [codex/wordflow-study]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: study-linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_DEV_STRIP: symbols
+      VITE_WORDFLOW_TEST_BUILD: "true"
+      PREVIEW_CONFIG: '{"identifier":"com.mokhtar.wordflow.studytest"}'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libayatana-appindicator3-dev \
+            librsvg2-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev \
+            libwebkit2gtk-4.1-dev libssl-dev libfuse2
+      - name: Install frontend and test Persian cleanup
+        run: |
+          npm ci
+          node --test tests/cleanup.test.mjs
+      - name: Build the standalone test app
+        run: npm run tauri build -- --debug --no-bundle --ci --config "$PREVIEW_CONFIG" -- --locked
+      - name: Package the native executable and sample document
+        run: |
+          mkdir WordFlow
+          cp src-tauri/target/debug/wordflow src-tauri/tests/fixtures/sample.docx docs/roadmap.fa.md WordFlow/
+          tar -czf WordFlow-linux-x86_64.tar.gz WordFlow
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WordFlow-linux-x86_64
+          path: WordFlow-linux-x86_64.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+      - name: Bundle AppImage
+        run: npm run tauri bundle -- --debug --ci --bundles appimage --config "$PREVIEW_CONFIG"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WordFlow-AppImage-x86_64
+          path: src-tauri/target/debug/bundle/appimage/*.AppImage
+          if-no-files-found: error
+          compression-level: 0
