@@ -11,9 +11,9 @@ export default function WindowControls() {
     <div className="flex shrink-0 items-center gap-0.5">
       <ButtonWithIcon
         btnSize="sm"
-        label={t("window.close")}
-        onClick={() => currentWindow.close()}
-        icon={<LuX size={16} />}
+        label={t("window.minimize")}
+        onClick={() => currentWindow.minimize()}
+        icon={<LuMinus size={16} />}
       />
       <ButtonWithIcon
         btnSize="sm"
@@ -23,9 +23,9 @@ export default function WindowControls() {
       />
       <ButtonWithIcon
         btnSize="sm"
-        label={t("window.minimize")}
-        onClick={() => currentWindow.minimize()}
-        icon={<LuMinus size={16} />}
+        label={t("window.close")}
+        onClick={() => currentWindow.close()}
+        icon={<LuX size={16} />}
       />
     </div>
   );
