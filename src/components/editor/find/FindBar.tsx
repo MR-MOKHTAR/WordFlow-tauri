@@ -2,6 +2,7 @@ import { useEffect, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useEditorState, type Editor } from "@tiptap/react";
 import { LuChevronDown, LuChevronUp, LuEqual, LuX } from "react-icons/lu";
+import { useReading } from "../../../stores/reading";
 import { useActiveEditor } from "../../../stores/activeEditor";
 import { FIND_INPUT_ID, focusFindInput, useFindBar } from "../../../stores/find";
 import { notify } from "../../../stores/toast";
@@ -29,6 +30,7 @@ export default function FindBar() {
 
 function Bar({ editor }: { editor: Editor }) {
   const { t, i18n } = useTranslation();
+  const reading = useReading((s) => s.reading);
   const { withReplace, text, replacement, exact } = useFindBar();
   const { total, current } = useEditorState({
     editor,
@@ -137,7 +139,7 @@ function Bar({ editor }: { editor: Editor }) {
             onClick={() => useFindBar.setState({ exact: !exact })}
           />
         </Group>
-        {withReplace && (
+        {withReplace && !reading && (
           <Group>
             <input
               type="text"

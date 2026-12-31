@@ -173,5 +173,6 @@ export async function deleteNote(name: string) {
     notes: notes.filter(({ id }) => id !== note.id),
     openId: openId === note.id ? null : openId,
   }));
+  localStorage.removeItem("wordflow.position." + note.id);
   notify("success", i18n.t("toast.fileDeleted", { name }));
 }

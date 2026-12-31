@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { LuEllipsis } from "react-icons/lu";
+import { LuEllipsis, LuFileText } from "react-icons/lu";
 import clsx from "clsx";
 import ContextMenu, { type MenuItem } from "../ui/ContextMenu";
 
@@ -82,7 +82,7 @@ const FileItem = React.memo(
       <li
         onContextMenu={onContextMenu}
         className={clsx(
-          "group flex h-8 items-center rounded-control transition-colors duration-100",
+          "group flex h-9 items-center rounded-control transition-colors duration-100",
           isActive
             ? "bg-accent-soft font-medium text-accent-text"
             : "text-ink hover:bg-hover",
@@ -95,6 +95,7 @@ const FileItem = React.memo(
           onClick={() => handleFileClick(file)}
           className="h-full min-w-0 flex-1 truncate rounded-control px-2 text-start text-sm"
         >
+          <LuFileText size={15} className="me-2 inline-block opacity-75" />
           <bdi>{file}</bdi>
         </button>
 

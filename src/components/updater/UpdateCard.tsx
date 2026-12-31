@@ -28,7 +28,7 @@ export default function UpdateCard() {
   useEffect(() => {
     init();
     // A development build would be offered every release.
-    if (import.meta.env.DEV) return;
+    if (import.meta.env.DEV || import.meta.env.VITE_WORDFLOW_TEST_BUILD === "true") return;
     const first = setTimeout(checkIfDue, FIRST_CHECK_DELAY);
     const poll = setInterval(checkIfDue, DUE_POLL_INTERVAL);
     return () => {

@@ -25,6 +25,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::open_word,
+            commands::word_annotations,
             commands::save_word,
             commands::export_pdf,
             commands::file_modified,

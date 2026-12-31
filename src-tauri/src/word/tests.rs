@@ -281,3 +281,63 @@ fn other_files_are_refused() {
     let odt = package::build(&[("content.xml", "<a/>".into())]).unwrap();
     assert!(WordDoc::read("k", odt).is_err());
 }
+
+#[test]
+fn annotations_follow_their_references_after_editing_and_reopening() {
+    fn check(doc: &WordDoc) {
+        let mut editor = to_editor(doc);
+        let annotations = doc.annotations();
+        for (kind, expected) in [("footnote", "متن پاورقی برای آزمایش."), ("comment", "یادداشت")] {
+            let paragraph = block(&mut editor, kind);
+            let reference = paragraph["content"].as_array().unwrap().iter()
+                .find(|node| node["attrs"]["kind"] == kind).unwrap();
+            let source = reference["attrs"]["source"].as_str().unwrap();
+            assert_eq!(annotations[source], expected);
+        }
+    }
+    let doc = sample();
+    check(&doc);
+    let mut editor = to_editor(&doc);
+    replace_text(&mut editor, "باز و بسته کردن", "مطالعهٔ");
+    let bytes = from_editor(&doc, &editor, true, &|_| None).unwrap();
+    let reopened = WordDoc::read("k2", bytes).unwrap();
+    assert!(to_editor(&reopened).to_string().contains("مطالعهٔ"));
+    check(&reopened);
+    for name in ["word/footnotes.xml", "word/comments.xml"] {
+        assert_eq!(doc.package.part(name), reopened.package.part(name));
+    }
+}
+
+#[test]
+fn endnotes_use_the_relationship_target_and_keep_paragraphs() {
+    let mut doc = sample();
+    let rel = doc.main.rels.values_mut().find(|r| r.kind == "footnotes").unwrap();
+    rel.kind = "endnotes".into();
+    rel.target = "word/extra/end.xml".into();
+    doc.package.set_part(&rel.target, br#"<w:endnotes><w:endnote w:id="2">
+        <w:p><w:r><w:t>First</w:t></w:r></w:p><w:p><w:r><w:t>Second</w:t></w:r></w:p>
+    </w:endnote></w:endnotes>"#.to_vec());
+    let xml = doc.main.document.root.to_xml().replace("w:footnoteReference", "w:endnoteReference");
+    doc.main.document = Document::parse(xml.as_bytes()).unwrap();
+    assert!(doc.annotations().values().any(|text| text == "First\nSecond"));
+}
+
+#[test]
+fn persian_transcript_and_english_paragraph_reopen_with_their_own_direction() {
+    let look = template::Look { font: "Vazirmatn", size: 24, rtl: true, language: "fa-IR" };
+    let doc = WordDoc::read("new", template::package(&look).unwrap()).unwrap();
+    let text = "می‌خواهم درس را مرور کنم.";
+    let editor = json!({"type":"doc", "content":[
+        {"type":"paragraph", "attrs":{"dir":"rtl"}, "content":[
+            {"type":"text", "text":text, "marks":[{"type":"textStyle","attrs":{"fontSize":"16pt"}}]}
+        ]},
+        {"type":"paragraph", "attrs":{"dir":"ltr"}, "content":[{"type":"text","text":"Lecture 4"}]}
+    ]});
+    let bytes = from_editor(&doc, &editor, true, &|_| None).unwrap();
+    let reopened = WordDoc::read("k2", bytes).unwrap();
+    let mut content = to_editor(&reopened);
+    let persian = block(&mut content, text);
+    assert_eq!(persian["attrs"]["dir"], "rtl");
+    assert!(persian.to_string().contains("16pt"));
+    assert_eq!(block(&mut content, "Lecture 4")["attrs"]["dir"], "ltr");
+}

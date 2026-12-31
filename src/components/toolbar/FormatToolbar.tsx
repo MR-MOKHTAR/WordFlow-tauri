@@ -5,6 +5,8 @@ import {
   LuBold,
   LuItalic,
   LuList,
+  LuPilcrowLeft,
+  LuPilcrowRight,
   LuRedo2,
   LuStrikethrough,
   LuUnderline,
@@ -19,6 +21,7 @@ import { isRTL } from "../i18next/i18n";
 import AlignMenu from "./AlignMenu";
 import BlockStyleMenu from "./BlockStyleMenu";
 import { HighlightMenu, TextColorMenu } from "./ColorMenus";
+import FontSizeMenu from "./FontSizeMenu";
 import InsertMenu from "./InsertMenu";
 import TableMenu from "./TableMenu";
 import ToolButton from "./ToolButton";
@@ -30,6 +33,9 @@ function readState({ editor }: { editor: Editor | null }) {
   return {
     canUndo: editor.can().undo(),
     canRedo: editor.can().redo(),
+    direction:
+      editor.getAttributes("heading").dir ??
+      editor.getAttributes("paragraph").dir,
     bold: editor.isActive("bold"),
     italic: editor.isActive("italic"),
     underline: editor.isActive("underline"),
@@ -46,7 +52,7 @@ function readState({ editor }: { editor: Editor | null }) {
 }
 
 export const Divider = () => (
-  <span aria-hidden className="mx-1 h-4 w-px shrink-0 bg-bar-line" />
+  <span aria-hidden className="mx-1 h-4 w-px shrink-0 bg-line-strong" />
 );
 
 /** Formatting tools for the editor that has the cursor. */
@@ -63,8 +69,8 @@ function Tools({ editor }: { editor: Editor | null }) {
   const state = useEditorState({ editor, selector: readState });
 
   const off = !editor || !state;
-  const run = (command: (chain: ReturnType<Editor["chain"]>) => typeof chain) =>
-    () => {
+  const run =
+    (command: (chain: ReturnType<Editor["chain"]>) => typeof chain) => () => {
       if (editor && !editor.isDestroyed) command(editor.chain().focus()).run();
     };
 
@@ -93,6 +99,7 @@ function Tools({ editor }: { editor: Editor | null }) {
       <Divider />
 
       <BlockStyleMenu editor={editor} />
+      {editor && <FontSizeMenu editor={editor} />}
       <Divider />
 
       <ToolButton
@@ -133,6 +140,26 @@ function Tools({ editor }: { editor: Editor | null }) {
       <Divider />
 
       <AlignMenu editor={editor} />
+      {(["rtl", "ltr"] as const).map((dir) => (
+        <ToolButton
+          key={dir}
+          label={t("study." + dir)}
+          icon={
+            dir === "rtl" ? (
+              <LuPilcrowLeft size={16} />
+            ) : (
+              <LuPilcrowRight size={16} />
+            )
+          }
+          disabled={off}
+          active={state?.direction === dir}
+          onClick={run((c) =>
+            c
+              .updateAttributes("paragraph", { dir })
+              .updateAttributes("heading", { dir }),
+          )}
+        />
+      ))}
       <ToolButton
         label={t("toolbar.bulletList")}
         icon={<LuList size={16} className="rtl:-scale-x-100" />}

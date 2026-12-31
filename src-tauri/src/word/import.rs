@@ -113,6 +113,38 @@ impl WordDoc {
         })
     }
 
+    /// Look up the original annotation by the same XML node id as the editor.
+    /// Keep the text outside the editable HTML, including for previously imported notes.
+    pub fn annotations(&self) -> HashMap<String, String> {
+        let mut result = HashMap::new();
+        for (reference, kind, part) in [
+            ("w:footnoteReference", "w:footnote", "footnotes"),
+            ("w:endnoteReference", "w:endnote", "endnotes"),
+            ("w:commentReference", "w:comment", "comments"),
+        ] {
+            let Some(rel) = self.main.rels.values().find(|r| r.kind == part && !r.external) else { continue };
+            let Some(xml) = self.package.xml(&rel.target) else { continue };
+            let mut texts = HashMap::new();
+            for entry in xml.root.elements().filter(|e| e.name == kind) {
+                if let Some(id) = entry.attr("w:id") {
+                    let text = visible_lines(entry).join("\n");
+                    if !text.trim().is_empty() {
+                        texts.insert(id, text.trim().to_owned());
+                    }
+                }
+            }
+            self.body().walk(&mut |node| {
+                if node.name == reference
+                    && let Some(id) = node.attr("w:id")
+                    && let Some(text) = texts.get(&id)
+                {
+                    result.insert(format!("{}:{}", self.key, node.id), text.clone());
+                }
+            });
+        }
+        result
+    }
+
     pub fn body(&self) -> &Element {
         self.main.document.root.child("w:body").expect("checked when the file was read")
     }

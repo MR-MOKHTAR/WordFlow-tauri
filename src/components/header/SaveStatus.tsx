@@ -17,6 +17,14 @@ export default function SaveStatus() {
   const isDirty = isChanged || link?.pending;
   const wordFile = link?.path?.split(/[\\/]/).pop();
 
+  const status = isChanged
+    ? "save.unsaved"
+    : link?.pending && wordFile
+      ? "save.pendingWord"
+      : wordFile
+        ? "save.savedWord"
+        : "save.local";
+
   return (
     <Tooltip
       content={
@@ -31,10 +39,12 @@ export default function SaveStatus() {
         onClick={save}
         className="flex h-(--control-size) items-center gap-1.5 rounded-control px-2 text-xs whitespace-nowrap transition-colors duration-100 hover:bg-(--control-hover)"
       >
-        {isDirty ? <LuSave size={15} /> : <LuCheck size={15} />}
-        <span className="max-lg:sr-only" aria-live="polite">
-          {t(isDirty ? "save.unsaved" : "save.saved")}
-        </span>
+        {isDirty ? (
+          <LuSave size={15} />
+        ) : (
+          <LuCheck size={15} className="text-success" />
+        )}
+        <span aria-live="polite">{t(status)}</span>
       </button>
     </Tooltip>
   );
